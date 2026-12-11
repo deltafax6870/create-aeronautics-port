@@ -19,6 +19,7 @@ candidates = sorted(
     if ".gradle" not in p.relative_to(root).parts and ".local" not in p.relative_to(root).parts and "release-artifacts" not in p.relative_to(root).parts
 )
 valid = []
+validated_mod_ids = set()
 for jar in candidates:
     name = jar.stem.lower()
     if any(name.endswith(s) for s in ("-sources", "-javadoc", "-dev", "-test", "-fixture", "-bootstrap")):
@@ -48,6 +49,8 @@ for jar in candidates:
                 continue
             if not any(re.search(r"(?<![0-9])26\.1\.2(?![0-9])", version_range) for version_range in mc_ranges):
                 continue
+            if any(item.startswith("portchecks/") for item in names):
+                raise ValueError("production mod jar contains verification classes")
             if not any(item.endswith(".class") for item in names):
                 raise ValueError("production mod jar contains no compiled classes")
             corrupt_entry = archive.testzip()
@@ -60,7 +63,8 @@ for jar in candidates:
     destination = out / f"{label}-{jar.name}"
     shutil.copy2(jar, destination)
     valid.append(destination)
-if not valid:
+    validated_mod_ids.update(mod_ids & expected_mod_ids)
+if not valid or not expected_mod_ids.issubset(validated_mod_ids):
     print(
         "Full build produced no valid Minecraft 26.1.2 production jar "
         f"for expected mod ids {sorted(expected_mod_ids)}; refusing publication.",

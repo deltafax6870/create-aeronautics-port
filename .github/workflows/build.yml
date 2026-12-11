@@ -153,12 +153,12 @@ jobs:
           cp .local-deps/SableSource/port-26.1.2/build/libs/sable-port-2.0.6-port26.1.2-perf1.jar port-26.1.2/.local-deps/
           cp .local-deps/VeilSource/port-26.1.2/build/libs/veil-port-4.5.2-port26.1.2-perf1.jar port-26.1.2/.local-deps/
           cp .local-deps/CompanionSource/port-26.1.2/build/libs/sable-companion-port-1.6.0-port26.1.2.jar port-26.1.2/.local-deps/
-      - name: Compile all native Aeronautics port sources
+      - name: Build all native Aeronautics port modules
         run: >-
           ./port-26.1.2/gradlew -p port-26.1.2 --no-daemon
           -PportSableJar=.local-deps/sable-port-2.0.6-port26.1.2-perf1.jar
           -PportVeilJar=.local-deps/veil-port-4.5.2-port26.1.2-perf1.jar
-          clean compileJava --console=plain
+          clean build --console=plain
       - name: Validate production mod jars
         run: python3 .github/scripts/collect-production-jars.py
       - name: Upload validated mod jars
