@@ -1,0 +1,7 @@
+modLoader="javafml"
+loaderVersion="[1,)"
+license="MIT"
+[[mods]]
+modId="sim_resource_checks"
+version="0.0.0-test"
+displayName="Disposable Simulated resource reload checks"

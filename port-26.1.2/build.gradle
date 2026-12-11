@@ -1,0 +1,181 @@
+plugins { id 'java-library'; id 'net.neoforged.moddev' version '2.0.140' }
+group = 'dev.eriksonn.aeronautics'
+version = '1.3.2-port26.1.2-SNAPSHOT'
+java { toolchain.languageVersion = JavaLanguageVersion.of(25) }
+neoForge { version = '26.1.2.122' }
+sourceSets.main.java.setSrcDirs(['../simulated/common/src/main/java', '../simulated/neoforge/src/main/java',
+    '../aeronautics/common/src/main/java', '../aeronautics/neoforge/src/main/java',
+    '../offroad/common/src/main/java', '../offroad/neoforge/src/main/java'])
+repositories { mavenCentral() }
+dependencies {
+    compileOnly fileTree(dir: '.local-deps', include: ['*.jar'])
+    compileOnly files('../../sable-port/port-26.1.2/build/libs/sable-port-2.0.6-port26.1.2.jar', '../../veil-port/port-26.1.2/build/libs/veil-port-4.5.2-port26.1.2.jar')
+    // Remaining optional integration signatures are compile-only inputs.
+    compileOnly fileTree(dir: '.local-deps/bootstrap', include: ['*.jar'], exclude: ['sable-companion-common-1.21.1-1.6.0.jar', 'sable-neoforge-*.jar', 'dev.ryanhcode.sable.sable-sable_rapier-*.jar', 'veil-neoforge-*.jar'])
+}
+tasks.withType(JavaCompile).configureEach {
+    options.compilerArgs.addAll(['-Xmaxerrs', '10000', '-Xmaxwarns', '20'])
+}
+tasks.named('jar') {
+    doFirst { throw new GradleException('Packaging disabled until the complete Aeronautics source and runtime verification pass.') }
+}
+tasks.register('writePortClasspath') {
+    doLast {
+        file('../.port-logs/aero-classpath.txt').text = sourceSets.main.compileClasspath.asPath
+    }
+}
+// Verify the new adapters against actual target APIs while the complete port is unfinished.
+tasks.register('verifyPortAdapters', JavaCompile) {
+    source = files(fileTree('../simulated/common/src/main/java/dev/simulated_team/simulated/port') { include '**/*.java' }, '../simulated/common/src/main/java/dev/simulated_team/simulated/mixin_interface/PrimaryLevelDataExtension.java')
+    classpath = sourceSets.main.compileClasspath
+    destinationDirectory = layout.buildDirectory.dir('adapter-checks')
+    javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+tasks.register('compilePersistenceChecks', JavaCompile) {
+    source = files('src/portChecks/java/portchecks/PersistenceChecks.java',
+        '../simulated/common/src/main/java/dev/simulated_team/simulated/port/SimNbt.java',
+        '../simulated/common/src/main/java/dev/simulated_team/simulated/port/SimHangingAnchor.java')
+    classpath = sourceSets.main.compileClasspath
+    destinationDirectory = layout.buildDirectory.dir('persistence-checks')
+    javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+tasks.register('verifyPersistence', JavaExec) {
+    dependsOn 'compilePersistenceChecks'
+    classpath = files(layout.buildDirectory.dir('persistence-checks')) + sourceSets.main.compileClasspath
+    mainClass = 'portchecks.PersistenceChecks'
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+
+// Compile migrated standalone gameplay APIs without replacing their production sources.
+tasks.register('verifyGameplayApis', JavaCompile) {
+    source = files(
+        '../simulated/common/src/main/java/dev/simulated_team/simulated/data/advancements/SimulatedCriterionTriggerBase.java',
+        '../simulated/common/src/main/java/dev/simulated_team/simulated/data/advancements/SimpleSimulatedTrigger.java',
+        '../simulated/common/src/main/java/dev/simulated_team/simulated/content/entities/honey_glue/HoneyGlueItem.java',
+        '../simulated/common/src/main/java/dev/simulated_team/simulated/content/physics_staff/PhysicsStaffItem.java')
+    classpath = sourceSets.main.compileClasspath
+    destinationDirectory = layout.buildDirectory.dir('gameplay-api-checks')
+    javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+
+
+tasks.register('verifyInventoryApis', JavaCompile) {
+    source = files(fileTree('../simulated/common/src/main/java/dev/simulated_team/simulated/multiloader/inventory') { include '*.java' }, '../simulated/common/src/main/java/dev/simulated_team/simulated/port/SimNbt.java', 'src/portChecks/java/portchecks/InventoryChecks.java')
+    classpath = sourceSets.main.compileClasspath
+    destinationDirectory = layout.buildDirectory.dir('inventory-api-checks')
+    javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+
+
+// Explicit opt-in: boot only the inventory fixture in a disposable NeoForge server.
+// This does not enable packaging or replace the normal complete source build.
+if (providers.gradleProperty('portInventoryRuntimeCheck').isPresent()) {
+    sourceSets.main.java {
+        setSrcDirs(['../simulated/common/src/main/java', 'src/portChecks/java', 'src/inventoryRuntime/java'])
+        include '**/multiloader/inventory/*.java', '**/port/SimNbt.java', 'portchecks/InventoryChecks.java', 'portchecks/inventory/*.java'
+    }
+    sourceSets.main.resources.setSrcDirs(['src/inventoryRuntime/resources'])
+    neoForge {
+        mods { inventory_runtime_checks { sourceSet(sourceSets.main) } }
+        runs {
+            inventoryRuntimeServer {
+                server()
+                gameDirectory = layout.projectDirectory.dir('.local/inventory-runtime')
+                programArguments.add('--nogui')
+                jvmArguments.addAll(['-Xms256M', '-Xmx768M'])
+            }
+        }
+    }
+    tasks.named('runInventoryRuntimeServer') {
+        doFirst {
+            def settingsFile = layout.projectDirectory.file('.local/inventory-runtime/server.properties').asFile
+            def settings = new Properties()
+            if (settingsFile.exists()) settingsFile.withInputStream { settings.load(it) }
+            if (settings.getProperty('server-ip') != '127.0.0.1' || settings.getProperty('server-port') != '0') {
+                throw new GradleException('Inventory fixture requires an explicit loopback address and ephemeral port in its disposable server.properties.')
+            }
+            layout.projectDirectory.file('.local/inventory-runtime/inventory-checks-passed.txt').asFile.delete()
+        }
+    }
+}
+
+
+// This isolated fixture boots the real world-data mixin and native dragon-fight storage.
+if (providers.gradleProperty('portWorldPresetCheck').isPresent()) {
+    sourceSets.main.java {
+        setSrcDirs(['../simulated/common/src/main/java', 'src/worldPresetCheck/java'])
+        include '**/mixin_interface/PrimaryLevelDataExtension.java', '**/mixin/world_presets/PrimaryLevelDataMixin.java', '**/port/SimEndSeaFight.java', 'portchecks/worldpreset/*.java'
+    }
+    sourceSets.main.resources.setSrcDirs(['src/worldPresetCheck/resources'])
+    neoForge {
+        mods { worldpreset_checks { sourceSet(sourceSets.main) } }
+        runs {
+            worldPresetServer {
+                server()
+                gameDirectory = layout.projectDirectory.dir('.local/world-preset-runtime')
+                programArguments.add('--nogui')
+                jvmArguments.addAll(['-Xms256M', '-Xmx768M', '-Dworldpreset.checkPhase=' + providers.gradleProperty('worldPresetPhase').getOrElse('initial')])
+            }
+        }
+    }
+    tasks.named('runWorldPresetServer') {
+        doFirst {
+            def config = layout.projectDirectory.file('.local/world-preset-runtime/server.properties').asFile
+            def settings = new Properties()
+            if (config.exists()) config.withInputStream { settings.load(it) }
+            if (settings.getProperty('server-ip') != '127.0.0.1' || settings.getProperty('server-port') != '0')
+                throw new GradleException('World preset fixture requires loopback binding and an ephemeral port.')
+            def phase = providers.gradleProperty('worldPresetPhase').getOrElse('initial')
+            if (!(phase in ['initial', 'reload'])) throw new GradleException('Unknown world preset test phase')
+            layout.projectDirectory.file('.local/world-preset-runtime/worldpreset-check-' + phase + '.txt').asFile.delete()
+        }
+    }
+}
+
+if (providers.gradleProperty('portResourceCheck').isPresent()) {
+    sourceSets.main.java {
+        setSrcDirs(['../simulated/common/src/main/java', '../simulated/neoforge/src/main/java', 'src/resourceRuntime/java'])
+        include '**/api/SimpleResourceManager.java', '**/service/ServiceUtil.java', '**/port/SimNbt.java',
+            '**/neoforge/service/SimpleResourceManagerRegistryService.java', 'portchecks/resources/*.java'
+    }
+    sourceSets.main.resources.setSrcDirs(['src/resourceRuntime/resources'])
+    neoForge {
+        mods { sim_resource_checks { sourceSet(sourceSets.main) } }
+        runs {
+            resourceServer {
+                server()
+                gameDirectory = layout.projectDirectory.dir('.local/resource-runtime')
+                programArguments.add('--nogui')
+                jvmArguments.addAll(['-Xms256M', '-Xmx768M'])
+            }
+        }
+    }
+    tasks.named('runResourceServer') {
+        doFirst {
+            def settings = new Properties()
+            layout.projectDirectory.file('.local/resource-runtime/server.properties').asFile.withInputStream { settings.load(it) }
+            if (settings.getProperty('server-ip') != '127.0.0.1' || settings.getProperty('server-port') != '0')
+                throw new GradleException('Resource fixture requires loopback binding and an ephemeral port.')
+            delete layout.projectDirectory.file('.local/resource-runtime/resource-checks.passed')
+        }
+        doLast {
+            if (!layout.projectDirectory.file('.local/resource-runtime/resource-checks.passed').asFile.exists())
+                throw new GradleException('Native resource checks did not finish successfully.')
+        }
+    }
+}
+
+tasks.register('compilePresentationChecks', JavaCompile) {
+    source = files('../simulated/common/src/main/java/dev/simulated_team/simulated/port/SimBuffer.java',
+        '../simulated/common/src/main/java/dev/simulated_team/simulated/port/SimLangBuilder.java',
+        'src/portChecks/java/portchecks/PresentationChecks.java')
+    classpath = sourceSets.main.compileClasspath
+    destinationDirectory = layout.buildDirectory.dir('presentation-checks')
+    javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+tasks.register('verifyPresentation', JavaExec) {
+    dependsOn 'compilePresentationChecks'
+    classpath = files(layout.buildDirectory.dir('presentation-checks')) + sourceSets.main.compileClasspath
+    mainClass = 'portchecks.PresentationChecks'
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
+}
