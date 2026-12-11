@@ -15,17 +15,14 @@ import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(PonderTooltipHandler.class)
 public class PonderTooltipHandlerMixin {
-	@WrapOperation(method = "makeProgressBar", at = @At(value = "INVOKE", target = "Lnet/createmod/catnip/api/lang/LangBuilder;component()Lnet/minecraft/network/chat/MutableComponent;"))
-	private static MutableComponent simulated$addToTooltip(final LangBuilder instance, final Operation<MutableComponent> original) {
-		final MutableComponent component = original.call(instance);
-		final ItemStack stack = PonderTooltipHandlerAccessor.getTrackingStack();
-		if(SimConfigService.INSTANCE.client().itemConfig.showNewPonderTag.get() && stack != null) {
-			if(!NewPonderTooltipManager.hasWatchedAllScenes(stack.getItem())) {
-				component.append(" ").append(SimLang.translate("tooltip.new_ponder").style(ChatFormatting.GOLD).component());
-			}
-		}
-
-		return component;
-	}
-
+	@WrapOperation(method="determineTooltip",at=@At(value="INVOKE",target="Lnet/createmod/ponder/impl/client/tooltip/PonderTooltipHandler;makeProgressBar(F)Lnet/minecraft/network/chat/Component;"))
+    private static net.minecraft.network.chat.Component simulated$appendUnwatched(float progress,
+            Operation<net.minecraft.network.chat.Component> original,
+            @com.llamalad7.mixinextras.sugar.Local(argsOnly=true) ItemStack stack) {
+        var result=original.call(progress);
+        if(SimConfigService.INSTANCE.client().itemConfig.showNewPonderTag.get()
+                && !NewPonderTooltipManager.hasWatchedAllScenes(stack.getItem()))
+            return result.copy().append(" ").append(SimLang.translate("tooltip.new_ponder").style(ChatFormatting.GOLD).component());
+        return result;
+    }
 }

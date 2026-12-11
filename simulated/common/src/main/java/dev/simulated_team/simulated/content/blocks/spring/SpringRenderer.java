@@ -266,7 +266,7 @@ public class SpringRenderer extends SimSmartBlockEntityRenderer<SpringBlockEntit
             return facing.getAxis().isHorizontal() ? new Vec3(0, 1, 0) : new Vec3(0, 0, -1);
         }
 
-        return Vec3.atLowerCornerOf(Direction.getApproximateNearest(dir.x, dir.y, dir.z).getOpposite().getNormal());
+        return Vec3.atLowerCornerOf(Direction.getApproximateNearest(dir.x, dir.y, dir.z).getOpposite().getUnitVec3i());
     }
 
     /**

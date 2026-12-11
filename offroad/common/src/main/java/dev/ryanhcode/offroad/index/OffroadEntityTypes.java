@@ -15,7 +15,7 @@ public class OffroadEntityTypes {
     public static final EntityEntry<BoreheadContraptionEntity> BOREHEAD_CONTRAPTION_ENTITY =
             REGISTRATE.entity("borehead_contraption_entity", BoreheadContraptionEntity::new, MobCategory.MISC)
                     .visual(() -> ContraptionVisual::new)
-                    .renderer(() -> ContraptionEntityRenderer::new)
+
                     .transform((builder) -> builder.properties(b -> b
                             .clientTrackingRange(20)
                             .updateInterval(40)

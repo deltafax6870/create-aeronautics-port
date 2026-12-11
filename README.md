@@ -1,3 +1,5 @@
+**Unofficial Minecraft 26.1.2 / NeoForge 26.1.2 port:** see the [native build and verification guide](port-26.1.2/README.md). Original project information and attribution follow below.
+
 ![banner](./images/banner.png)
 
 <div>

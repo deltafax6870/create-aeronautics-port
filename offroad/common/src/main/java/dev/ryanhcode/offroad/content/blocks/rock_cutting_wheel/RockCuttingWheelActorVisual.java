@@ -19,7 +19,7 @@ public class RockCuttingWheelActorVisual extends ActorVisual {
     private final Direction facing;
     private final boolean axisFirst;
 
-    public RockCuttingWheelActorVisual(final VisualizationContext visualizationContext, final BlockAndTintGetter world, final MovementContext context) {
+    public RockCuttingWheelActorVisual(final VisualizationContext visualizationContext, final net.minecraft.world.level.Level world, final MovementContext context) {
         super(visualizationContext, world, context);
 
         this.facing = context.state.getValue(BlockStateProperties.FACING);

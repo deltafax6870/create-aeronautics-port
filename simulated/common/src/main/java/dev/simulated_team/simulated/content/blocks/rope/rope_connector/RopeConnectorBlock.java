@@ -64,10 +64,7 @@ public class RopeConnectorBlock extends AbstractDirectionalAxisBlock implements 
         return PHYSICS_COLLIDER.get(state.getValue(FACING), state.getValue(AXIS_ALONG_FIRST_COORDINATE));
     }
 
-    @Override
-    public void onRemove(final BlockState pState, final Level pLevel, final BlockPos pPos, final BlockState pNewState, final boolean pIsMoving) {
-        IBE.onRemove(pState, pLevel, pPos, pNewState);
-    }
+
 
     @Override
     public Class<RopeConnectorBlockEntity> getBlockEntityClass() {

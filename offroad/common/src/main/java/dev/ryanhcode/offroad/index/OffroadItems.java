@@ -2,7 +2,7 @@ package dev.ryanhcode.offroad.index;
 
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllItems;
-import com.simibubi.create.foundation.data.AssetLookup;
+import dev.simulated_team.simulated.port.data.NativeAssetLookup;
 import com.tterrag.registrate.util.entry.ItemEntry;
 import dev.simulated_team.simulated.registrate.SimulatedRegistrate;
 import com.tterrag.registrate.providers.RegistrateRecipeProvider;
@@ -20,51 +20,51 @@ public class OffroadItems {
 
     public static final ItemEntry<TireItem> SMALL_TIRE = REGISTRATE.item("small_tire", TireItem::new)
             .properties(x -> x.component(OffroadDataComponents.TIRE, TireLike.SMALL_TIRE))
-            .recipe((c, p) -> ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, c.get(), 1)
+            .onRegister(dev.simulated_team.simulated.port.data.NativeData.recipeGenerator((c, p) -> ShapelessRecipeBuilder.shapeless(net.minecraft.core.registries.BuiltInRegistries.ITEM, RecipeCategory.MISC, c.get(), 1)
                     .requires(AllBlocks.SHAFT)
                     .requires(Items.DRIED_KELP)
-                    .unlockedBy("has_ingredient", RegistrateRecipeProvider.has(AllBlocks.SHAFT.get()))
-                    .save(p))
-            .model(AssetLookup.itemModelWithPartials())
+                    .unlockedBy("has_ingredient", dev.simulated_team.simulated.port.data.NativeRecipes.has(AllBlocks.SHAFT.get()))
+                    .save(p)))
+            .onRegister(dev.simulated_team.simulated.port.data.NativeData.itemGenerator(NativeAssetLookup.itemModelWithPartials()))
             .register();
 
     public static final ItemEntry<TireItem> TIRE = REGISTRATE.item("tire", TireItem::new)
             .properties(x -> x.component(OffroadDataComponents.TIRE, TireLike.TIRE))
-            .recipe((c, p) -> ShapedRecipeBuilder.shaped(RecipeCategory.MISC, c.get(), 1)
+            .onRegister(dev.simulated_team.simulated.port.data.NativeData.recipeGenerator((c, p) -> ShapedRecipeBuilder.shaped(net.minecraft.core.registries.BuiltInRegistries.ITEM, RecipeCategory.MISC, c.get(), 1)
                     .pattern(" K ")
                     .pattern("KSK")
                     .pattern(" K ")
                     .define('K', Items.DRIED_KELP.asItem())
                     .define('S', AllBlocks.SHAFT.asItem())
-                    .unlockedBy("has_ingredient", RegistrateRecipeProvider.has(AllBlocks.SHAFT.get()))
-                    .save(p))
-            .model(AssetLookup.itemModelWithPartials())
+                    .unlockedBy("has_ingredient", dev.simulated_team.simulated.port.data.NativeRecipes.has(AllBlocks.SHAFT.get()))
+                    .save(p)))
+            .onRegister(dev.simulated_team.simulated.port.data.NativeData.itemGenerator(NativeAssetLookup.itemModelWithPartials()))
             .register();
 
     public static final ItemEntry<TireItem> LARGE_TIRE = REGISTRATE.item("large_tire", TireItem::new)
             .properties(x -> x.component(OffroadDataComponents.TIRE, TireLike.LARGE_TIRE))
-            .recipe((c, p) -> ShapedRecipeBuilder.shaped(RecipeCategory.MISC, c.get(), 1)
+            .onRegister(dev.simulated_team.simulated.port.data.NativeData.recipeGenerator((c, p) -> ShapedRecipeBuilder.shaped(net.minecraft.core.registries.BuiltInRegistries.ITEM, RecipeCategory.MISC, c.get(), 1)
                     .pattern(" B ")
                     .pattern("BSB")
                     .pattern(" B ")
                     .define('B', AllBlocks.BELT.asItem())
                     .define('S', AllBlocks.SHAFT.asItem())
-                    .unlockedBy("has_ingredient", RegistrateRecipeProvider.has(AllBlocks.SHAFT.get()))
-                    .save(p))
-            .model(AssetLookup.itemModelWithPartials())
+                    .unlockedBy("has_ingredient", dev.simulated_team.simulated.port.data.NativeRecipes.has(AllBlocks.SHAFT.get()))
+                    .save(p)))
+            .onRegister(dev.simulated_team.simulated.port.data.NativeData.itemGenerator(NativeAssetLookup.itemModelWithPartials()))
             .register();
 
     public static final ItemEntry<TireItem> MONSTROUS_TIRE = REGISTRATE.item("monstrous_tire", TireItem::new)
             .properties(x -> x.component(OffroadDataComponents.TIRE, TireLike.MONSTROUS_TIRE))
-            .recipe((c, p) -> ShapedRecipeBuilder.shaped(RecipeCategory.MISC, c.get(), 1)
+            .onRegister(dev.simulated_team.simulated.port.data.NativeData.recipeGenerator((c, p) -> ShapedRecipeBuilder.shaped(net.minecraft.core.registries.BuiltInRegistries.ITEM, RecipeCategory.MISC, c.get(), 1)
                     .pattern(" K ")
                     .pattern("KSK")
                     .pattern(" K ")
                     .define('K', Blocks.DRIED_KELP_BLOCK.asItem())
                     .define('S', AllBlocks.SHAFT.asItem())
-                    .unlockedBy("has_ingredient", RegistrateRecipeProvider.has(AllBlocks.SHAFT.get()))
-                    .save(p))
-            .model(AssetLookup.itemModelWithPartials())
+                    .unlockedBy("has_ingredient", dev.simulated_team.simulated.port.data.NativeRecipes.has(AllBlocks.SHAFT.get()))
+                    .save(p)))
+            .onRegister(dev.simulated_team.simulated.port.data.NativeData.itemGenerator(NativeAssetLookup.itemModelWithPartials()))
             .register();
 
     public static void init() {

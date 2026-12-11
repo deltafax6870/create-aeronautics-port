@@ -24,7 +24,7 @@ public class GimbalSensorRenderer extends SimSafeBlockEntityRenderer<GimbalSenso
 
     @Override
     protected void renderSafe(final GimbalSensorBlockEntity be, final float partialTicks, final PoseStack ms, final MultiBufferSource buffer, final int light, final int overlay) {
-        FilteringRenderer.renderOnBlockEntity(be, partialTicks, ms, buffer, light, overlay);
+        dev.simulated_team.simulated.port.SimNativeItems.filtering(be, ms, buffer, light);
 
         if (VisualizationManager.supportsVisualization(be.getLevel())) {
             return;

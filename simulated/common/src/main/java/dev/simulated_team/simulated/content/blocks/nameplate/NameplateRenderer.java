@@ -33,7 +33,7 @@ public class NameplateRenderer extends SimSafeBlockEntityRenderer<NameplateBlock
 
     @Override
     public void renderSafe(final NameplateBlockEntity be, final float pPartialTick, final PoseStack ps, final MultiBufferSource pBuffer, int packedLight, final int pPackedOverlay) {
-        final Font font = this.context.getFont();
+        final Font font = net.minecraft.client.Minecraft.getInstance().font;
 
         final BlockState state = be.getBlockState();
         final Direction facing = state.getValue(NameplateBlock.FACING);

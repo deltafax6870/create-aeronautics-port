@@ -166,7 +166,7 @@ public class SteeringWheelBlock extends HorizontalDirectionalBlock
         if (player.isShiftKeyDown()) {
             return InteractionResult.TRY_WITH_EMPTY_HAND;
         }
-        return this.onBlockEntityUseItemOn(level, pos, be -> be.applyMaterialIfValid(stack));
+        return this.onBlockEntityUse(level, pos, be -> be.applyMaterialIfValid(stack));
     }
 
     @Override
@@ -188,9 +188,9 @@ public class SteeringWheelBlock extends HorizontalDirectionalBlock
     }
 
     @Override
-    public BlockState updateShape(final BlockState pState, final Direction pDirection, final BlockState pNeighborState,
-                                  final LevelAccessor pLevel, final BlockPos pCurrentPos, final BlockPos pNeighborPos) {
-        this.updateWater(pLevel, pState, pCurrentPos);
+    public BlockState updateShape(final BlockState pState, final net.minecraft.world.level.LevelReader pLevel, final net.minecraft.world.level.ScheduledTickAccess ticks, final BlockPos pCurrentPos, final Direction pDirection, final BlockPos pNeighborPos, final BlockState pNeighborState, final net.minecraft.util.RandomSource random) {
+        if (pState.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED))
+            ticks.scheduleTick(pCurrentPos, net.minecraft.world.level.material.Fluids.WATER, net.minecraft.world.level.material.Fluids.WATER.getTickDelay(pLevel));
         return pState;
     }
 

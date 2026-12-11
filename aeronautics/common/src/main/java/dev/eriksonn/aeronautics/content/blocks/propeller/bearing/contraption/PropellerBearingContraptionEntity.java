@@ -84,7 +84,6 @@ public class PropellerBearingContraptionEntity extends ControlledContraptionEnti
     }
 
     @Override
-    @OnlyIn(Dist.CLIENT)
     public void applyLocalTransforms(final PoseStack poseStack, final float partialTicks) {
         //super.applyLocalTransforms(PoseStack, partialTicks);
         final float angle = this.getAngle(partialTicks);

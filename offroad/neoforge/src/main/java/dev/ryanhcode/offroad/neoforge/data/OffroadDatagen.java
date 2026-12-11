@@ -18,19 +18,23 @@ import java.util.concurrent.CompletableFuture;
 
 public class OffroadDatagen {
 
-    public static void gatherDataHighPriority(final GatherDataEvent event) {
+    public static void gatherDataHighPriority(final GatherDataEvent.Server event) {
         if (event.getModContainer().getModId().equals(Offroad.MOD_ID)) {
             OffroadTags.addGenerators();
         }
     }
 
-    public static void gatherData(final GatherDataEvent event) {
+    public static void gatherData(final GatherDataEvent.Server event) {
         final DataGenerator generator = event.getGenerator();
         final PackOutput output = generator.getPackOutput();
         final CompletableFuture<HolderLookup.Provider> lookupProvider = event.getLookupProvider();
 
         generator.addProvider(true, new OffroadAdvancements(output, lookupProvider));
-        event.addProvider(OffroadSoundEvents.REGISTRY.getProvider(output));
+
+    }
+
+    public static void gatherClientData(GatherDataEvent.Client event) {
+        event.addProvider(OffroadSoundEvents.REGISTRY.getProvider(event.getGenerator().getPackOutput()));
     }
 
     public static void registerEvent(final RegisterEvent event) {

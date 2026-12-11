@@ -16,7 +16,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class LevelRendererMixin {
 
     @Inject(method = "renderHitOutline", at = @At("HEAD"), cancellable = true)
-    private void sable$cancelBlockHitOutline(final PoseStack poseStack, final VertexConsumer consumer, final Entity entity, final double camX, final double camY, final double camZ, final BlockPos pos, final BlockState state, final CallbackInfo ci) {
+    private void simulated$cancelBlockHitOutline(final PoseStack poseStack, final VertexConsumer consumer,
+            final double camX, final double camY, final double camZ,
+            final net.minecraft.client.renderer.state.level.BlockOutlineRenderState outline, final int color, final float width,
+            final CallbackInfo ci) {
         if (ZiplineClientManager.hoveringRope != null) {
             ci.cancel();
         }

@@ -108,13 +108,13 @@ public class ModulatingLinkedReceiverBlock extends WrenchableDirectionalBlock im
     }
 
     @Override
-    public void neighborChanged(final BlockState state, final Level level, final BlockPos pos, final Block blockIn, final BlockPos fromPos,
+    public void neighborChanged(final BlockState state, final Level level, final BlockPos pos, final Block blockIn, final net.minecraft.world.level.redstone.Orientation orientation,
                                 final boolean isMoving) {
         if (level.isClientSide())
             return;
 
         final Direction blockFacing = state.getValue(FACING);
-        if (fromPos.equals(pos.relative(blockFacing.getOpposite()))) {
+        if (!this.canSurvive(state, level, pos)) {
             if (!this.canSurvive(state, level, pos)) {
                 level.destroyBlock(pos, true);
             }

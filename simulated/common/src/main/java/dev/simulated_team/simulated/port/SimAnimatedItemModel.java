@@ -5,8 +5,6 @@ import java.util.function.Consumer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.serialization.*;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.createmod.catnip.api.client.render.SuperByteBufferCache;
-import net.createmod.catnip.api.client.render.SuperBufferFactory;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.dispatch.*;
@@ -21,14 +19,25 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.ItemOwner;
 import net.minecraft.world.item.*;
-import net.minecraft.world.level.block.Blocks;
 import org.joml.*;
 
 /** Native animated item model; captures animation once and submits real block-model geometry. */
 public final class SimAnimatedItemModel implements ItemModel {
     private static final Vector3fc[] EXTENTS={new Vector3f(-2,-2,-2),new Vector3f(3,3,3)};
-    private static final SuperByteBufferCache.Compartment<BlockStateModel> CACHE=new SuperByteBufferCache.Compartment<>();
-    static{SuperByteBufferCache.getInstance().registerCompartment(CACHE);}
+    // Used only by render callbacks; weak model keys release geometry after resource reloads.
+    private static final Map<BlockStateModel,List<net.minecraft.client.resources.model.geometry.BakedQuad>> QUADS=new WeakHashMap<>();
+    private static List<net.minecraft.client.resources.model.geometry.BakedQuad> quads(BlockStateModel model) {
+        return QUADS.computeIfAbsent(model, selected -> {
+            var parts=new ArrayList<BlockStateModelPart>();
+            selected.collectParts(RandomSource.create(42L),parts);
+            var result=new ArrayList<net.minecraft.client.resources.model.geometry.BakedQuad>();
+            for(var part:parts) {
+                result.addAll(part.getQuads(null));
+                for(var face:Direction.values())result.addAll(part.getQuads(face));
+            }
+            return List.copyOf(result);
+        });
+    }
     private final SimAnimatedItemRenderer renderer;
     private final SimCustomItemModel base;
     private final ModelRenderProperties properties;
@@ -57,10 +66,9 @@ public final class SimAnimatedItemModel implements ItemModel {
                 if(!Float.isFinite(determinant)||java.lang.Math.abs(determinant)<1e-12f)continue;
                 int brightness=part.light()==-1?light:part.light();
                 SubmitNodeCollector.CustomGeometryRenderer geometry=(matrix,vertices)->{
-                    var buffer=SimBuffer.wrap(SuperByteBufferCache.getInstance().get(CACHE,part.model(),()->
-                            SuperBufferFactory.getInstance().createForBlock(part.model(),Blocks.AIR.defaultBlockState(),new PoseStack())));
-                    var capturedPose=new PoseStack();capturedPose.last().set(matrix);
-                    buffer.light(brightness).overlay(overlay).renderInto(capturedPose,vertices);
+                    var instance=new com.mojang.blaze3d.vertex.QuadInstance();
+                    instance.setLightCoords(brightness);instance.setOverlayCoords(overlay);
+                    for(var quad:quads(part.model()))vertices.putBakedQuad(matrix,quad,instance);
                 };
                 output.submitCustomGeometry(pose,part.type(),geometry);
                 if(foil&&part.base())output.submitCustomGeometry(pose,RenderTypes.glint(),geometry);

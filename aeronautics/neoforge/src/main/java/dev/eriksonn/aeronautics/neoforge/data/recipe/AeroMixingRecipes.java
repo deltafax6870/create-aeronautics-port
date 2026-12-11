@@ -14,8 +14,8 @@ import org.jetbrains.annotations.NotNull;
 import java.util.concurrent.CompletableFuture;
 
 public class AeroMixingRecipes extends MixingRecipeGen {
-	public AeroMixingRecipes(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
-		super(output, registries, Aeronautics.MOD_ID);
+	public AeroMixingRecipes(HolderLookup.Provider registries, net.minecraft.data.recipes.RecipeOutput recipeOutput) {
+		super(registries, recipeOutput, Aeronautics.MOD_ID);
 	}
 
 	GeneratedRecipe LEVITITE_BLEND = create("levitite_blend", b -> b
@@ -34,4 +34,5 @@ public class AeroMixingRecipes extends MixingRecipeGen {
 	public @NotNull String getName() {
 		return "Aero's Miraculous Mixing Recipes";
 	}
+    public void emitRecipes() { super.buildRecipes(); }
 }

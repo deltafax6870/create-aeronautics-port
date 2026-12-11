@@ -56,22 +56,27 @@ public class AeroNeoForgeCommonEvents {
 		}
 
 		@SubscribeEvent(priority = EventPriority.HIGH)
-		public static void gatherDataHighPriority(GatherDataEvent event) {
+		public static void gatherDataHighPriority(GatherDataEvent.Server event) {
 			if(event.getModContainer().getModId().equals(Aeronautics.MOD_ID)) {
 				AeroTags.addGenerators();
 			}
 		}
 
 		@SubscribeEvent
-		public static void gatherData(GatherDataEvent event) {
+		public static void gatherData(GatherDataEvent.Server event) {
 			final DataGenerator generator = event.getGenerator();
 			final PackOutput output = generator.getPackOutput();
 			final CompletableFuture<HolderLookup.Provider> lookupProvider = event.getLookupProvider();
 
 			generator.addProvider(true, new AeroAdvancements(output, lookupProvider));
 			generator.addProvider(true, AeroProcessingRecipeGen.registerAll(output, lookupProvider));
-			event.addProvider(AeroSoundEvents.REGISTRY.getProvider(output));
+
 		}
+
+		@SubscribeEvent
+        public static void gatherClientData(GatherDataEvent.Client event) {
+            event.addProvider(AeroSoundEvents.REGISTRY.getProvider(event.getGenerator().getPackOutput()));
+        }
 
 		@SubscribeEvent
 		public static void commonSetup(FMLCommonSetupEvent event) {

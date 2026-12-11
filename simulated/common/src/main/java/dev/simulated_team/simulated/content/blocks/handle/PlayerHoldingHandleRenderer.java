@@ -10,6 +10,7 @@ import java.util.Set;
 import java.util.UUID;
 
 public class PlayerHoldingHandleRenderer {
+    public static final net.minecraft.util.context.ContextKey<Boolean> HOLDING_HANDLE = new net.minecraft.util.context.ContextKey<>(dev.simulated_team.simulated.Simulated.path("holding_handle"));
     private static final Set<UUID> holdingPlayers = new HashSet<>();
 
     public static void updatePlayerList(final Collection<UUID> uuids) {
@@ -17,17 +18,16 @@ public class PlayerHoldingHandleRenderer {
         holdingPlayers.addAll(uuids);
     }
 
+    public static boolean isHolding(UUID player) { return holdingPlayers.contains(player); }
+
     public static void afterSetupAnim(final Player player, final HumanoidModel<?> model) {
-        if (holdingPlayers.contains(player.getUUID()))
-            setHangingPose(model);
+        if (holdingPlayers.contains(player.getUUID()) && !Minecraft.getInstance().isPaused())
+            applyHangingPose(model);
     }
 
-    private static void setHangingPose(final HumanoidModel<?> model) {
-        if (Minecraft.getInstance().isPaused()) {
-            return;
-        }
+    public static void applyHangingPose(final HumanoidModel<?> model) {
         model.leftArm.zRot = 0.0f;
-        model.leftArm.zRot = 0.0f;
+        model.rightArm.zRot = 0.0f;
 
         model.leftArm.xRot = (float) Math.toRadians(-80.0f)+ model.head.xRot;
         model.rightArm.xRot = (float) Math.toRadians(-80.0f)+ model.head.xRot;

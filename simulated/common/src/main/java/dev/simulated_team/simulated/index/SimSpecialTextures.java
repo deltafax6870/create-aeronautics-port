@@ -14,7 +14,9 @@ public enum SimSpecialTextures implements BindableTexture {
         this.location = Simulated.path(ASSET_PATH + filename);
 	}
 
-	public Identifier getLocation() {
+	@Override
+    public Identifier getId() {
 		return this.location;
 	}
+    public Identifier getLocation() { return getId(); }
 }

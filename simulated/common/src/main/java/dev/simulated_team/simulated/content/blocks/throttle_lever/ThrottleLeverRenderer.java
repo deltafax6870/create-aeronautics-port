@@ -9,7 +9,7 @@ import dev.engine_room.flywheel.lib.transform.PoseTransformStack;
 import dev.engine_room.flywheel.lib.transform.TransformStack;
 import dev.simulated_team.simulated.index.SimBlocks;
 import dev.simulated_team.simulated.index.SimPartialModels;
-import dev.simulated_team.simulated.mixin.accessor.LevelRendererAccessor;
+
 import dev.simulated_team.simulated.util.SimColors;
 import net.createmod.catnip.api.math.AngleHelper;
 import net.createmod.catnip.api.client.render.CachedBuffers;
@@ -113,7 +113,7 @@ public class ThrottleLeverRenderer extends SimSafeBlockEntityRenderer<ThrottleLe
                 .translate(1 / 2f, 3.0 / 16.0, 1 / 2f)
                 .rotateX(angle)
                 .translateBack(1 / 2f, 3.0 / 16.0, 1 / 2f);
-        LevelRendererAccessor.invokeRenderShape(ms, consumer, leverShape, 0.0, 0.0, 0.0, 0.0f, 0.0f, 0.0f, 0.4F);
+        net.minecraft.client.renderer.ShapeRenderer.renderShape(ms, consumer, leverShape, 0.0, 0.0, 0.0, 0x66000000, 1.0F);
         ms.popPose();
     }
 

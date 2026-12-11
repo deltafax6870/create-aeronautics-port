@@ -24,11 +24,16 @@ public final class AeroJEI implements IModPlugin {
 
     private static final Identifier ID = Aeronautics.path("jei_plugin");
     private static final RecipeType<RecipeHolder<ConversionRecipe>> MYSTERY_CONVERSION =
-            RecipeType.createRecipeHolderType(Create.asResource("mystery_conversion"));
+            RecipeType.createRecipeHolderType(Aeronautics.path("conversion"));
 
     @Override
     public Identifier getPluginUid() {
         return ID;
+    }
+
+    @Override
+    public void registerCategories(mezz.jei.api.registration.IRecipeCategoryRegistration registration) {
+        registration.addRecipeCategories(new ConversionCategory(registration.getJeiHelpers().getGuiHelper()));
     }
 
     @Override
@@ -54,5 +59,26 @@ public final class AeroJEI implements IModPlugin {
                 .withSingleItemOutput(output)
                 .build();
         return new RecipeHolder<>(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.RECIPE, recipeId), recipe);
+    }
+    /** Native JEI category replaces the removed Create mystery-conversion category. */
+    private static final class ConversionCategory implements mezz.jei.api.recipe.category.IRecipeCategory<RecipeHolder<ConversionRecipe>> {
+        private final mezz.jei.api.gui.drawable.IDrawable icon;
+        ConversionCategory(mezz.jei.api.helpers.IGuiHelper gui) { icon=gui.createDrawableItemLike(AeroBlocks.LEVITITE); }
+        @Override public RecipeType<RecipeHolder<ConversionRecipe>> getRecipeType() { return MYSTERY_CONVERSION; }
+        @Override public net.minecraft.network.chat.Component getTitle() { return net.minecraft.network.chat.Component.literal("Mysterious Conversion"); }
+        @Override public int getWidth() { return 116; }
+        @Override public int getHeight() { return 34; }
+        @Override public mezz.jei.api.gui.drawable.IDrawable getIcon() { return icon; }
+        @Override public Identifier getIdentifier(RecipeHolder<ConversionRecipe> recipe) { return recipe.id().identifier(); }
+        @Override public void setRecipe(mezz.jei.api.gui.builder.IRecipeLayoutBuilder builder,RecipeHolder<ConversionRecipe> recipe,mezz.jei.api.recipe.IFocusGroup focuses) {
+            builder.addSlot(mezz.jei.api.recipe.RecipeIngredientRole.INPUT,9,9).setStandardSlotBackground()
+                    .add(recipe.value().getIngredients().getFirst());
+            builder.addSlot(mezz.jei.api.recipe.RecipeIngredientRole.OUTPUT,91,9).setOutputSlotBackground()
+                    .addItemStacks(recipe.value().getRollableResultsAsItemStacks());
+        }
+        @Override public void draw(RecipeHolder<ConversionRecipe> recipe,mezz.jei.api.gui.ingredient.IRecipeSlotsView slots,
+                net.minecraft.client.gui.GuiGraphicsExtractor graphics,double mouseX,double mouseY) {
+            graphics.text(net.minecraft.client.Minecraft.getInstance().font,"?",54,12,0xFF7777AA,false);
+        }
     }
 }

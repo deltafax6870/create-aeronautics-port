@@ -44,12 +44,13 @@ public class SimSequencedAssemblyRecipes extends SequencedAssemblyRecipeGen {
             .addOutput(Items.IRON_HELMET, 1)
     );
 
-    public SimSequencedAssemblyRecipes(final PackOutput output, final CompletableFuture<HolderLookup.Provider> registries) {
-        super(output, registries, Simulated.MOD_ID);
+    public SimSequencedAssemblyRecipes(HolderLookup.Provider registries, net.minecraft.data.recipes.RecipeOutput recipeOutput) {
+        super(registries, recipeOutput, Simulated.MOD_ID);
     }
 
     @Override
     public String getName() {
         return "Simulated's Splendid Sequenced Assembly Recipes";
     }
+    public void emitRecipes() { super.buildRecipes(); }
 }

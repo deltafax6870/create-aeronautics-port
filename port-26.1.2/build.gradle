@@ -3,6 +3,8 @@ group = 'dev.eriksonn.aeronautics'
 version = '1.3.2-port26.1.2-SNAPSHOT'
 java { toolchain.languageVersion = JavaLanguageVersion.of(25) }
 neoForge { version = '26.1.2.122' }
+def portPackagedCheck = providers.gradleProperty('portPackagedCheck').isPresent()
+if(portPackagedCheck && !providers.gradleProperty('portFullCheck').isPresent()) throw new GradleException('Binary checks require the isolated full verification profile.')
 sourceSets.main.java.setSrcDirs(['../simulated/common/src/main/java', '../simulated/neoforge/src/main/java',
     '../aeronautics/common/src/main/java', '../aeronautics/neoforge/src/main/java',
     '../offroad/common/src/main/java', '../offroad/neoforge/src/main/java'])
@@ -30,7 +32,20 @@ tasks.withType(JavaCompile).configureEach {
     options.compilerArgs.addAll(['-Xmaxerrs', '10000', '-Xmaxwarns', '20'])
 }
 tasks.named('jar') {
-    doFirst { throw new GradleException('Packaging disabled until the complete Aeronautics source and runtime verification pass.') }
+    from('../LICENSE.md')
+    from('../licenses') { into 'licenses' }
+    doFirst {
+        if (providers.gradleProperty('portFullCheck').isPresent() || ['portInventoryRuntimeCheck','portWorldPresetCheck','portResourceCheck'].any { providers.gradleProperty(it).isPresent() })
+            throw new GradleException('Verification fixtures cannot be packaged as the production mod.')
+    }
+    doLast {
+        new java.util.zip.ZipFile(archiveFile.get().asFile).withCloseable { artifact ->
+            if (artifact.entries().any { it.name.startsWith('portchecks/') }) throw new GradleException('Production artifact contains verification classes.')
+            ['dev/eriksonn/aeronautics/Aeronautics.class','dev/simulated_team/simulated/Simulated.class','dev/ryanhcode/offroad/Offroad.class','META-INF/neoforge.mods.toml','LICENSE.md','licenses/UPSTREAM.md'].each {
+                if (artifact.getEntry(it)==null) throw new GradleException('Production artifact is missing '+it)
+            }
+        }
+    }
 }
 tasks.register('writePortClasspath') {
     doLast {
@@ -242,4 +257,193 @@ tasks.register('verifyEndSeaShader', JavaExec) {
     classpath = files(layout.buildDirectory.dir('end-sea-shader-checks')) + sourceSets.main.compileClasspath
     mainClass = 'portchecks.EndSeaShaderChecks'
     javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+
+// Full native source resources; obsolete AT entries were replaced by typed accessors/native hooks.
+def componentFixture = ['portInventoryRuntimeCheck','portWorldPresetCheck','portResourceCheck'].any { providers.gradleProperty(it).isPresent() }
+if (!componentFixture && !portPackagedCheck) {
+sourceSets.main.resources.setSrcDirs(['src/main/resources'])
+def nativeResourceRoots = ['simulated','aeronautics','offroad'].collectMany { module ->
+    ['common/src/main/resources','neoforge/src/main/resources','common/src/generated/resources'].collect { file('../' + module + '/' + it) }
+}
+def sharedResources = [:].withDefault { [] }
+nativeResourceRoots.each { root ->
+    fileTree(root).matching { include 'data/**/tags/**/*.json', 'assets/minecraft/atlases/*.json' }.files.each { input ->
+        sharedResources[root.toPath().relativize(input.toPath()).toString().replace('\\','/')] << input
+    }
+}
+sharedResources = sharedResources.findAll { name, inputs -> inputs.size() > 1 }
+def mergeNativeResources = tasks.register('mergeNativeResources') {
+    inputs.files(sharedResources.values().flatten())
+    outputs.dir(layout.buildDirectory.dir('generated/merged-resources'))
+    doLast {
+        def root = layout.buildDirectory.dir('generated/merged-resources').get().asFile
+        delete root
+        sharedResources.each { name, inputs ->
+            def field = name.startsWith('data/') ? 'values' : 'sources'
+            def merged = [(field): []]
+            inputs.each { input ->
+                def parsed = new groovy.json.JsonSlurper().parse(input)
+                if (parsed.replace == true) merged[field].clear()
+                parsed[field].each { value -> if (!merged[field].contains(value)) merged[field] << value }
+            }
+            if (field == 'values') merged.replace = false
+            def target = new File(root,name); target.parentFile.mkdirs()
+            target.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(merged)) + '\n'
+        }
+    }
+}
+def generateNativeItemDefinitions = tasks.register('generateNativeItemDefinitions') {
+    inputs.files(nativeResourceRoots.collect { root -> fileTree(root).matching { include 'assets/*/models/item/*.json', 'assets/*/items/*.json' } })
+    outputs.dir(layout.buildDirectory.dir('generated/native-items'))
+    doLast {
+        def destination = layout.buildDirectory.dir('generated/native-items').get().asFile
+        delete destination
+        ['simulated','aeronautics','offroad'].each { namespace ->
+            def models = [:]
+            nativeResourceRoots.each { root ->
+                def folder = new File(root,'assets/' + namespace + '/models/item')
+                if (folder.isDirectory()) folder.listFiles().findAll { it.isFile() && it.name.endsWith('.json') }.each { input -> models[input.name] = input }
+            }
+            models.each { name, input ->
+                def itemPath = 'assets/' + namespace + '/items/' + name
+                if (!nativeResourceRoots.any { new File(it,itemPath).isFile() }) {
+                    def model = new groovy.json.JsonSlurper().parse(input)
+                    if (model.overrides || model.loader) throw new GradleException('Item needs an explicit native definition: ' + namespace + ':' + name)
+                    def target = new File(destination,itemPath); target.parentFile.mkdirs()
+                    target.text = groovy.json.JsonOutput.toJson([model:[type:'minecraft:model',model:namespace + ':item/' + name.substring(0,name.length()-5)]]) + '\n'
+                }
+            }
+        }
+    }
+}
+tasks.named('processResources') {
+    inputs.property('tcpFixture', providers.gradleProperty('portTcpCheck').isPresent())
+    inputs.property('fullFixture', providers.gradleProperty('portFullCheck').isPresent())
+    inputs.property('binaryFixture', portPackagedCheck)
+    dependsOn mergeNativeResources, generateNativeItemDefinitions
+    from(layout.buildDirectory.dir('generated/native-items'))
+    from(layout.buildDirectory.dir('generated/merged-resources'))
+    duplicatesStrategy = DuplicatesStrategy.FAIL
+    ['simulated','aeronautics','offroad'].each { module ->
+        from('../' + module + '/common/src/main/resources') {
+            exclude 'META-INF/accesstransformer.cfg', '*.accesswidener', 'pack.mcmeta', 'datagen/**'
+            exclude sharedResources.keySet()
+        }
+        from('../' + module + '/neoforge/src/main/resources') {
+            exclude 'META-INF/neoforge.mods.toml', 'META-INF/accesstransformer.cfg', 'pack.mcmeta'
+            exclude sharedResources.keySet()
+        }
+        from('../' + module + '/common/src/generated/resources') { exclude '.cache/**', 'pack.mcmeta'; exclude sharedResources.keySet() }
+    }
+    filesMatching('**/*.mixins.json') {
+        filter { line -> line.contains('"refmap"') ? '' : line }
+    }
+}
+}
+if (providers.gradleProperty('portFullCheck').isPresent()) {
+    if (portPackagedCheck) {
+        sourceSets.main.java.setSrcDirs(['src/fullRuntime/java'])
+        sourceSets.main.resources.setSrcDirs(['src/packagedRuntime/resources'])
+    } else {
+        sourceSets.main.java.srcDir('src/fullRuntime/java')
+        tasks.named('processResources') {
+            doLast { destinationDir.toPath().resolve('META-INF/neoforge.mods.toml').toFile().append('\n[[mods]]\nmodId="aeronautics_port_checks"\nversion="1"\ndisplayName="Isolated Aeronautics checks"\n') }
+        }
+    }
+    dependencies {
+        if (portPackagedCheck) {
+            compileOnly files('build/libs/' + project.name + '-' + project.version + '.jar')
+            runtimeOnly files('build/libs/' + project.name + '-' + project.version + '.jar')
+        }
+        runtimeOnly files(providers.gradleProperty('portSableJar').getOrElse('../../sable-port/port-26.1.2/build/libs/sable-port-2.0.6-port26.1.2-perf1.jar'))
+        runtimeOnly files(providers.gradleProperty('portVeilJar').getOrElse('../../veil-port/port-26.1.2/build/libs/veil-port-4.5.2-port26.1.2-perf1.jar'))
+        runtimeOnly files('../../sable-port/port-26.1.2/.local-deps/sable-companion-port-1.6.0-port26.1.2.jar')
+        runtimeOnly fileTree(dir: '.local-deps', include: ['create-adapted-*.jar','curios-*.jar','jei-*.jar','cc-tweaked-*.jar'])
+        if (!providers.gradleProperty('portDedicatedCheck').isPresent()) runtimeOnly fileTree(dir: '../../veil-port/port-26.1.2/.local-deps', include: ['imguimc-*.jar'])
+        if (providers.gradleProperty('portSodiumCheck').isPresent()) runtimeOnly fileTree(dir: '.local-deps', include: ['sodium-neoforge-*.jar'])
+        if (providers.gradleProperty('portIrisCheck').isPresent()) runtimeOnly fileTree(dir: '.local-deps', include: ['iris-neoforge-*.jar'])
+    }
+    neoForge {
+        mods {
+            if(portPackagedCheck) aeronautics_port_checks { sourceSet sourceSets.main }
+            else aeronautics { sourceSet sourceSets.main }
+        }
+        runs {
+            portServer {
+                server()
+                gameDirectory = layout.projectDirectory.dir('.local/full-server')
+                programArguments.add('--nogui')
+                jvmArguments.addAll(['-Xms256M','-Xmx1536M'])
+            }
+            portClient {
+                client()
+                gameDirectory = layout.projectDirectory.dir('.local/full-client')
+                jvmArguments.addAll(['-Xms256M','-Xmx2G'])
+                if (providers.gradleProperty('portStructureCheck').isPresent()) jvmArguments.add('-Dsimulated.port.structureCheck=true')
+                if (providers.gradleProperty('portReloadCheck').isPresent()) jvmArguments.add('-Dsimulated.port.reloadCheck=true')
+                if (providers.gradleProperty('portHeldItemCheck').isPresent()) jvmArguments.add('-Dsimulated.port.heldItemCheck=true')
+                if (providers.gradleProperty('portStartupDiagnostics').isPresent() && file('.local/diagnostics/startup-agent.jar').isFile()) jvmArguments.add('-javaagent:' + file('.local/diagnostics/startup-agent.jar').absolutePath)
+                jvmArguments.add('-Djava.library.path=' + file('../../veil-port/port-26.1.2/.local/native').absolutePath)
+            }
+        }
+    }
+    tasks.named('runPortServer') {
+        doFirst {
+            def root = layout.projectDirectory.dir('.local/full-server').asFile
+            root.mkdirs()
+            new File(root,'eula.txt').text='eula=true\n'
+            new File(root,'server.properties').text='server-ip=127.0.0.1\nserver-port=0\nlevel-name=isolated-validation\nlevel-type=minecraft:flat\ngenerator-settings={"layers":[{"height":1,"block":"minecraft:bedrock"},{"height":2,"block":"minecraft:dirt"},{"height":1,"block":"minecraft:grass_block"}],"biome":"minecraft:plains"}\ngenerate-structures=false\nview-distance=2\nsimulation-distance=5\nonline-mode=false\nenable-rcon=false\nenable-query=false\nmax-players=1\n'
+            new File(root,'full-server-checks.passed').delete()
+        }
+        doLast {
+            if (!layout.projectDirectory.file('.local/full-server/full-server-checks.passed').asFile.exists())
+                throw new GradleException('Full production server checks did not finish successfully.')
+        }
+    }
+}
+
+if (providers.gradleProperty('portFullCheck').isPresent()) {
+    tasks.named('runPortClient') {
+        doFirst { delete layout.projectDirectory.file('.local/full-client/full-client-checks.passed') }
+        doLast {
+            if (!layout.projectDirectory.file('.local/full-client/full-client-checks.passed').asFile.exists())
+                throw new GradleException('Full production client checks did not finish successfully.')
+        }
+    }
+}
+
+if (providers.gradleProperty('portFullCheck').isPresent() && providers.gradleProperty('portTcpCheck').isPresent()) {
+    tasks.named('processResources') {
+        from('src/fullRuntime/resources')
+        doLast {
+            destinationDir.toPath().resolve('META-INF/neoforge.mods.toml').toFile().append('\n[[mixins]]\nconfig="aeronautics-checks.mixins.json"\n')
+        }
+    }
+    neoForge.runs.configureEach {
+        jvmArguments.add('-Dsimulated.port.tcpCheck=true')
+        jvmArguments.add('-Dsimulated.port.tcpPortFile=' + file('.local/full-server/tcp-port.txt').absolutePath)
+        jvmArguments.add('-Dsimulated.port.tcpSceneFile=' + file('.local/full-server/tcp-scene.properties').absolutePath)
+    }
+    tasks.register('prepareTcpLaunch') {
+        dependsOn 'classes', 'preparePortServerRun', 'preparePortClientRun', 'downloadAssets'
+        doLast {
+            def server = file('.local/full-server'); server.mkdirs()
+            new File(server, 'eula.txt').text = 'eula=true\n'
+            new File(server, 'server.properties').text = 'server-ip=127.0.0.1\nserver-port=0\nlevel-name=tcp-validation-' + System.currentTimeMillis() + '\nlevel-type=minecraft:flat\ngenerator-settings={"layers":[{"height":1,"block":"minecraft:bedrock"},{"height":2,"block":"minecraft:dirt"},{"height":1,"block":"minecraft:grass_block"}],"biome":"minecraft:plains"}\ngenerate-structures=false\nview-distance=2\nsimulation-distance=5\nonline-mode=false\nenable-rcon=false\nenable-query=false\nmax-players=1\npause-when-empty-seconds=-1\n'
+            ['Server', 'Client'].each { side ->
+                def run = tasks.named('runPort' + side).get()
+                def command = [run.javaLauncher.get().executablePath.asFile.absolutePath]
+                command.addAll(run.allJvmArgs.collect { it.toString() })
+                command.addAll(['-cp', run.classpathProvider.asPath, run.mainClass.get()])
+                command.addAll(run.args.collect { it.toString() })
+                def descriptor = file('.local/tcp-' + side.toLowerCase() + '-launch.json')
+                descriptor.text = groovy.json.JsonOutput.toJson([command: command, cwd: run.gameDirectory.get().asFile.absolutePath])
+            }
+        }
+    }
+}
+
+tasks.named('processResources') {
+    inputs.property('binaryFixture', portPackagedCheck)
 }

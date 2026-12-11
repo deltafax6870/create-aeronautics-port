@@ -38,7 +38,7 @@ public class PortableEngineRenderer extends SimKineticBlockEntityRenderer<Portab
         final RenderType type = this.getRenderType(be, state);
         renderRotatingBuffer(be, this.getRotatedModel(be, state), ms, buffer.getBuffer(type), light);
 
-        FilteringRenderer.renderOnBlockEntity(be, partialTicks, ms, buffer, light, overlay);
+        dev.simulated_team.simulated.port.SimNativeItems.filtering(be, ms, buffer, light);
         final VertexConsumer cutout = buffer.getBuffer(net.minecraft.client.renderer.rendertype.RenderTypes.cutoutMovingBlock());
 
         final Direction direction = be.getBlockState()

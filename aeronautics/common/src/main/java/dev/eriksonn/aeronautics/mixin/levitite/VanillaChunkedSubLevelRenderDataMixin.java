@@ -30,24 +30,17 @@ public class VanillaChunkedSubLevelRenderDataMixin {
                                       final double camY,
                                       final double camZ,
                                       final Operation<Void> original) {
-        if (layer == AeroRenderTypes.levitite()) {
-            final LevititeShaderManager manager = LevititeShaderManager.getInstance(this.subLevel);
-            manager.prepareShaderForSublevel(this.subLevel, shader::getUniform, camX, camY, camZ);
-            original.call(layer, shader, modelView, camX, camY, camZ);
-
-        } else if (layer == AeroRenderTypes.levititeGhosts()) {
-            final LevititeShaderManager manager = LevititeShaderManager.getInstance(this.subLevel);
-            if (manager.needsLayers()) {
-                manager.prepareShaderForSublevel(this.subLevel, shader::getUniform, camX, camY, camZ);
-                { var uniform = shader.getUniform("layerIndex"); if (uniform != null) uniform.set(1); }
-                GlStateManager._disableDepthTest();
+        if (layer != AeroRenderTypes.levitite() && layer != AeroRenderTypes.levititeGhosts()) {
+            original.call(layer, shader, modelView, camX, camY, camZ); return;
+        }
+        var manager = LevititeShaderManager.getInstance(this.subLevel);
+        if (layer == AeroRenderTypes.levititeGhosts() && !manager.needsLayers()) return;
+        int[] indices = layer == AeroRenderTypes.levititeGhosts() ? new int[]{1, -1} : new int[]{0};
+        for (int index : indices) {
+            try (var context = dev.eriksonn.aeronautics.port.LevititeDrawContext.enter(this.subLevel, index)) {
                 original.call(layer, shader, modelView, camX, camY, camZ);
-                { var uniform = shader.getUniform("layerIndex"); if (uniform != null) uniform.set(-1); }
-                original.call(layer, shader, modelView, camX, camY, camZ);
-                { var uniform = shader.getUniform("layerIndex"); if (uniform != null) uniform.set(0); }
-                GlStateManager._enableDepthTest();
-            }
-        } else
-            original.call(layer, shader, modelView, camX, camY, camZ);
+            } catch (RuntimeException | Error failure) { throw failure; }
+              catch (Exception failure) { throw new IllegalStateException("Cannot restore Levitite draw context", failure); }
+        }
     }
 }

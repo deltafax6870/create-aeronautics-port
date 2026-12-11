@@ -444,4 +444,9 @@ public class SteamVentBlockEntity extends SmartBlockEntity implements BlockEntit
             slot.be = be;
         }
     }
+    @Override
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        rawSignalStrength = 0;
+        super.preRemoveSideEffects(pos, state);
+    }
 }

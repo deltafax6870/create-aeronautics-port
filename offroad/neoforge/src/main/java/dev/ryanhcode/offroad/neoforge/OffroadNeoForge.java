@@ -32,16 +32,17 @@ public class OffroadNeoForge {
     }
 
     private void modBusRegistry(final IEventBus modBus) {
-        modBus.register(NeoForgeOffroadConfigService.class);
+
 
         modBus.addListener(OffroadNeoForge::init);
         modBus.addListener(EventPriority.HIGHEST, OffroadDatagen::gatherDataHighPriority);
         modBus.addListener(EventPriority.LOWEST, OffroadDatagen::gatherData);
+        modBus.addListener(OffroadDatagen::gatherClientData);
         modBus.addListener(OffroadDatagen::registerEvent);
         modBus.addListener((ModifyDefaultComponentsEvent event) -> OffroadCommonEvents.modifyDefaultComponents(event::modify));
         NeoForge.EVENT_BUS.addListener((LevelTickEvent.Post event) -> OffroadCommonEvents.tickLevelEvent(event.getLevel()));
 
-        modBus.addListener((final GatherDataEvent event) -> {
+        modBus.addListener((final GatherDataEvent.Server event) -> {
             if (event.getModContainer().getModId().equals(Offroad.MOD_ID)) {
                 OffroadTags.addGenerators();
             }

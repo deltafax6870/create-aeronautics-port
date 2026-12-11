@@ -90,7 +90,7 @@ public class DirectionalGearshiftBlock extends DirectionalAxisKineticBlock imple
     }
 
     @Override
-    public void neighborChanged(final BlockState state, final Level level, final BlockPos pos, final Block blockIn, final BlockPos fromPos, final boolean isMoving) {
+    public void neighborChanged(final BlockState state, final Level level, final BlockPos pos, final Block blockIn, final net.minecraft.world.level.redstone.Orientation orientation, final boolean isMoving) {
         if (level.isClientSide())
             return;
 

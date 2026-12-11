@@ -87,7 +87,7 @@ public class MountedPotatoCannonBlock extends DirectionalAxisKineticBlock implem
 	}
 
 	@Override
-	public void neighborChanged(final BlockState state, final Level level, final BlockPos pos, final Block block, final BlockPos fromPos, final boolean isMoving) {
+	public void neighborChanged(final BlockState state, final Level level, final BlockPos pos, final Block block, final net.minecraft.world.level.redstone.Orientation orientation, final boolean isMoving) {
 		if (level.isClientSide()) {
 			return;
 		}

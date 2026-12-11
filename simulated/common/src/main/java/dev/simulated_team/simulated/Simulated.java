@@ -61,6 +61,7 @@ public final class Simulated {
 
     public static void setTooltips() {
         getRegistrate().setTooltipModifierFactory(item -> {
+            final var lazy = com.tterrag.registrate.util.nullness.NonNullSupplier.<TooltipModifier>lazy(() -> {
             final Rarity rarity = item.getDefaultInstance().getRarity();
             FontHelper.Palette color = FontHelper.Palette.STANDARD_CREATE;
             if (rarity == Rarity.EPIC)
@@ -69,6 +70,8 @@ public final class Simulated {
             return new ItemDescription
                     .Modifier(item, color)
                     .andThen(TooltipModifier.mapNull(KineticStats.create(item)));
+            });
+            return event -> lazy.get().modify(event);
         });
     }
 

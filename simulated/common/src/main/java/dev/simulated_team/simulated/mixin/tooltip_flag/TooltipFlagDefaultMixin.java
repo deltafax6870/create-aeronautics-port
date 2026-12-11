@@ -12,7 +12,7 @@ public class TooltipFlagDefaultMixin implements TooltipFlagExtension {
 
     @Override
     public boolean simulated$getCreativeSearch() {
-        return this.sable$creativeSearch;
+        return this.sable$creativeSearch || ((TooltipFlag)(Object)this).isCreative();
     }
 
     @Override

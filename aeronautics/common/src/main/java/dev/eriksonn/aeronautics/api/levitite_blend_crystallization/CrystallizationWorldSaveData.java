@@ -12,7 +12,6 @@ public class CrystallizationWorldSaveData extends SavedData {
 	
 	Level level;
 	
-	@Override
 	public CompoundTag save(CompoundTag tag, HolderLookup.Provider provider) {
 		ListTag list = new ListTag();
 		LevititeCrystallizerManager.saveData(list, level);
@@ -30,12 +29,16 @@ public class CrystallizationWorldSaveData extends SavedData {
 		return data;
 	}
 
-	public static CrystallizationWorldSaveData get(ServerLevel level) {
-		CrystallizationWorldSaveData data = level.getChunkSource().getDataStorage().computeIfAbsent(
-				new SavedData.Factory<>(CrystallizationWorldSaveData::new, (nbt, lookup) -> load(level, nbt, lookup), null),
-				CrystallizationWorldSaveData.ID);
-
-		data.level = level;
-		return data;
-	}
+    public static final net.minecraft.world.level.saveddata.SavedDataType<CrystallizationWorldSaveData> TYPE =
+            new net.minecraft.world.level.saveddata.SavedDataType<>(net.minecraft.resources.Identifier.parse("aeronautics:" + ID),
+                    level -> dev.simulated_team.simulated.port.SimSavedDataMigration.load(java.util.Objects.requireNonNull(level), ID,
+                            tag -> load(level, tag, level.registryAccess()), () -> fresh(level)),
+                    level -> CompoundTag.CODEC.xmap(tag -> load(java.util.Objects.requireNonNull(level), tag, level.registryAccess()),
+                            data -> data.save(new CompoundTag(), level.registryAccess())));
+    private static CrystallizationWorldSaveData fresh(ServerLevel level) {
+        var data = new CrystallizationWorldSaveData(); data.level = level; return data;
+    }
+    public static CrystallizationWorldSaveData get(ServerLevel level) {
+        var data = level.getDataStorage().computeIfAbsent(TYPE); data.level = level; return data;
+    }
 }

@@ -24,7 +24,7 @@ public class BalloonLevelSavedData extends SavedData {
     private Level level;
 
     private static BalloonLevelSavedData create(final ServerLevel level, final CompoundTag tag, final HolderLookup.Provider registries) {
-        final BalloonLevelSavedData sd = new BalloonLevelSavedData();
+        final BalloonLevelSavedData sd = fresh(level);
 
         if (tag.contains(ID)) {
             final DataResult<Pair<List<SavedBalloon>, Tag>> result = CODEC.decode(NbtOps.INSTANCE, dev.simulated_team.simulated.port.SimNbt.list(tag, ID, Tag.TAG_COMPOUND));
@@ -35,16 +35,19 @@ public class BalloonLevelSavedData extends SavedData {
         return sd;
     }
 
-    public static BalloonLevelSavedData get(final ServerLevel level) {
-        final BalloonLevelSavedData data = level.getChunkSource().getDataStorage().computeIfAbsent(
-                new Factory<>(BalloonLevelSavedData::new, (nbt, lookup) -> create(level, nbt, lookup), null),
-                BalloonLevelSavedData.ID);
-        data.level = level;
-
-        return data;
+    public static final net.minecraft.world.level.saveddata.SavedDataType<BalloonLevelSavedData> TYPE =
+            new net.minecraft.world.level.saveddata.SavedDataType<>(net.minecraft.resources.Identifier.parse("aeronautics:" + ID),
+                    level -> dev.simulated_team.simulated.port.SimSavedDataMigration.load(java.util.Objects.requireNonNull(level), ID,
+                            tag -> create(level, tag, level.registryAccess()), () -> fresh(level)),
+                    level -> CompoundTag.CODEC.xmap(tag -> create(java.util.Objects.requireNonNull(level), tag, level.registryAccess()),
+                            data -> data.save(new CompoundTag(), level.registryAccess())));
+    private static BalloonLevelSavedData fresh(ServerLevel level) {
+        var data = new BalloonLevelSavedData(); data.level = level; return data;
+    }
+    public static BalloonLevelSavedData get(ServerLevel level) {
+        var data = level.getDataStorage().computeIfAbsent(TYPE); data.level = level; return data;
     }
 
-    @Override
     public @NotNull CompoundTag save(final CompoundTag tag, final HolderLookup.@NotNull Provider provider) {
         final BalloonMap map = BalloonMap.MAP.get(this.level);
         final ObjectArrayList<SavedBalloon> list = new ObjectArrayList<>(map.getUnloadedBalloons());

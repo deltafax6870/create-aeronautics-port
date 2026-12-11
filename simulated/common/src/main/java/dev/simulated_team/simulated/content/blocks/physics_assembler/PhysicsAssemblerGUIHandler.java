@@ -125,31 +125,31 @@ public class PhysicsAssemblerGUIHandler extends BlockHoldInteraction {
     public void renderOverlay(final GuiGraphicsExtractor graphics, final int width1, final int height1, final boolean hideGui) {
         if (hideGui)
             return;
-        final PoseStack ps = graphics.pose();
+        final org.joml.Matrix3x2fStack ps = graphics.pose();
 
-        ps.pushPose();
+        ps.pushMatrix();
 
-        ps.translate(graphics.guiWidth() / 2, graphics.guiHeight() / 2, 0);
+        ps.translate(graphics.guiWidth() / 2, graphics.guiHeight() / 2);
 
         final int height = 6 + 10 * 6 + 6;
 
-        ps.translate(10, -height / 2, 0);
+        ps.translate(10, -height / 2);
 
         graphics.blit(SimGUITextures.ASSEMBLER_TRACK_START.location, 0, 0, 0, 0, 14, 6, 32, 32);
-        ps.translate(0, 6, 0);
+        ps.translate(0, 6);
 
         for (int c = 0; c < 6; c++) {
             graphics.blit(SimGUITextures.ASSEMBLER_TRACK_MIDDLE.location, 0, 0, 0, 7, 14, 10, 32, 32);
-            ps.translate(0, 10, 0);
+            ps.translate(0, 10);
         }
 
         graphics.blit(SimGUITextures.ASSEMBLER_TRACK_END.location, 0, 0, 0, 18, 14, 6, 32, 32);
 
         final float value = Mth.lerp(AnimationTickHolder.getPartialTicks(), lastAnimatedValue, animatedValue);
-        ps.translate(-2, -12 - (51 * value), 0);
+        ps.translate(-2, -12 - (51 * value));
         graphics.blit(SimGUITextures.ASSEMBLER_TRACK_MIDDLE.location, 0, 0, 14, 0, 18, 14, 32, 32);
 
-        ps.popPose();
+        ps.popMatrix();
     }
 
     public ClientSubLevel getSubLevelHolding() {

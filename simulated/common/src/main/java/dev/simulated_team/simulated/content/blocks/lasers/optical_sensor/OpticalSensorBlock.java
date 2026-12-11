@@ -75,13 +75,7 @@ public class OpticalSensorBlock extends DirectedDirectionalBlock implements IBE<
                 .getOpposite();
     }
 
-    @Override
-    public void onRemove(final BlockState state, final @NotNull Level level, final @NotNull BlockPos pos, final @NotNull BlockState newState, final boolean isMoving) {
-        if (state.hasBlockEntity() && state.getBlock() != newState.getBlock()) {
-            IBE.onRemove(state, level, pos, newState);
-            level.removeBlockEntity(pos);
-        }
-    }
+
 
     @Override
     public boolean isSignalSource(final BlockState state) {

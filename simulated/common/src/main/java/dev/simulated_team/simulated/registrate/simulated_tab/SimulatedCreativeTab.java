@@ -190,7 +190,7 @@ public class SimulatedCreativeTab {
 	}
 
 	public static void setPlaying(Identifier resourceLocation, boolean playing) {
-		TextureAtlasSprite sprite = Minecraft.getInstance().getGuiSprites().getSprite(resourceLocation);
+		TextureAtlasSprite sprite = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(net.minecraft.resources.Identifier.withDefaultNamespace("textures/atlas/gui.png")).getSprite(resourceLocation);
 		SpriteContents.AnimationState ticker = ((SpriteContentsExtension) sprite.contents()).simulated$getTicker();
 		if (ticker instanceof TickerExtension extension) {
 			extension.simulated$setPlaying(playing);

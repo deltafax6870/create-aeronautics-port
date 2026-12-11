@@ -27,8 +27,8 @@ public class MergingGlueBlock extends DirectionalBlock implements IBE<MergingGlu
     }
 
     @Override
-    protected BlockState updateShape(final BlockState state, final Direction facing, final BlockState facingState, final LevelAccessor level, final BlockPos currentPos, final BlockPos facingPos) {
-        return getConnectedDirection(state) == facing && !state.canSurvive(level, currentPos) ? Blocks.AIR.defaultBlockState() : super.updateShape(state, facing, facingState, level, currentPos, facingPos);
+    protected BlockState updateShape(final BlockState state, final LevelReader level, final net.minecraft.world.level.ScheduledTickAccess ticks, final BlockPos currentPos, final Direction facing, final BlockPos facingPos, final BlockState facingState, final net.minecraft.util.RandomSource random) {
+        return getConnectedDirection(state) == facing && !state.canSurvive(level, currentPos) ? Blocks.AIR.defaultBlockState() : super.updateShape(state, level, ticks, currentPos, facing, facingPos, facingState, random);
     }
 
     protected static Direction getConnectedDirection(final BlockState state) {

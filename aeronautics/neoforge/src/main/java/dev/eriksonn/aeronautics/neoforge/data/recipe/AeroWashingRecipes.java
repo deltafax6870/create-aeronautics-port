@@ -11,8 +11,8 @@ import org.jetbrains.annotations.NotNull;
 import java.util.concurrent.CompletableFuture;
 
 public class AeroWashingRecipes extends WashingRecipeGen {
-    public AeroWashingRecipes(final PackOutput output, final CompletableFuture<HolderLookup.Provider> registries) {
-        super(output, registries, Aeronautics.MOD_ID);
+    public AeroWashingRecipes(HolderLookup.Provider registries, net.minecraft.data.recipes.RecipeOutput recipeOutput) {
+        super(registries, recipeOutput, Aeronautics.MOD_ID);
     }
 
     GeneratedRecipe ENVELOPE_WASHING = this.create("envelope_washing", b -> b
@@ -24,4 +24,5 @@ public class AeroWashingRecipes extends WashingRecipeGen {
     public @NotNull String getName() {
         return "Aero's Whimsical Washing Recipes";
     }
+    public void emitRecipes() { super.buildRecipes(); }
 }

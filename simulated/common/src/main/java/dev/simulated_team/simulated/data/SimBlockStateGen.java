@@ -2,11 +2,11 @@ package dev.simulated_team.simulated.data;
 
 import com.simibubi.create.content.kinetics.base.DirectionalAxisKineticBlock;
 import com.simibubi.create.content.redstone.DirectedDirectionalBlock;
-import com.simibubi.create.foundation.data.BlockStateGen;
+import dev.simulated_team.simulated.port.data.NativeBlockStateGen;
 import com.tterrag.registrate.builders.ItemBuilder;
-import com.tterrag.registrate.providers.DataGenContext;
-import com.tterrag.registrate.providers.RegistrateBlockstateProvider;
-import com.tterrag.registrate.providers.RegistrateItemModelProvider;
+import dev.simulated_team.simulated.port.data.NativeData.Context;
+import dev.simulated_team.simulated.port.data.NativeData.Provider;
+import dev.simulated_team.simulated.port.data.NativeData.Provider;
 import com.tterrag.registrate.util.nullness.NonNullBiConsumer;
 import com.tterrag.registrate.util.nullness.NonNullFunction;
 import dev.simulated_team.simulated.content.blocks.redstone.redstone_inductor.RedstoneInductorBlock;
@@ -24,12 +24,12 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 public class SimBlockStateGen {
 
-    public static <T extends DirectionalAxisKineticBlock> void directionalKineticAxisBlockstate(final DataGenContext<Block, T> ctx, final RegistrateBlockstateProvider prov) {
-        BlockStateGen.directionalAxisBlock(ctx, prov, (blockState, vertical) -> prov.models()
+    public static <T extends Block> void directionalKineticAxisBlockstate(final Context<Block, T> ctx, final Provider prov) {
+        NativeBlockStateGen.directionalAxisBlock(ctx, prov, (blockState, vertical) -> prov.models()
                 .getExistingFile(prov.modLoc("block/" + ctx.getName() + "/block_" + (vertical ? "vertical" : "horizontal"))));
     }
 
-    public static <T extends Block> void facingPoweredAxisBlockstate(final DataGenContext<Block, T> ctx, final RegistrateBlockstateProvider prov) {
+    public static <T extends Block> void facingPoweredAxisBlockstate(final Context<Block, T> ctx, final Provider prov) {
         prov.directionalBlock(ctx.getEntry(),
                 blockState -> prov.models().getExistingFile(
                         prov.modLoc("block/" + ctx.getName() + "/block" + (blockState.getValue(BlockStateProperties.POWERED) ? "_powered" : ""))
@@ -37,7 +37,7 @@ public class SimBlockStateGen {
         );
     }
 
-    public static <T extends Block> void facingBlockstate(final DataGenContext<Block, T> ctx, final RegistrateBlockstateProvider prov, final String modelPath) {
+    public static <T extends Block> void facingBlockstate(final Context<Block, T> ctx, final Provider prov, final String modelPath) {
         prov.directionalBlock(ctx.getEntry(),
                 blockState -> prov.models().getExistingFile(
                         prov.modLoc(modelPath)
@@ -45,12 +45,12 @@ public class SimBlockStateGen {
         );
     }
 
-    public static <T extends Block> void horizontalFacingLitBlockstate(final DataGenContext<Block, T> ctx, final RegistrateBlockstateProvider prov) {
+    public static <T extends Block> void horizontalFacingLitBlockstate(final Context<Block, T> ctx, final Provider prov) {
         prov.horizontalBlock(ctx.get(), blockState -> prov.models()
                 .getExistingFile(prov.modLoc("block/" + ctx.getName() + "/block" + (blockState.getValue(AbstractFurnaceBlock.LIT) ? "_lit" : ""))));
     }
 
-    public static <T extends Block> void redstoneInductorBlockstate(final DataGenContext<Block, T> ctx, final RegistrateBlockstateProvider prov) {
+    public static <T extends Block> void redstoneInductorBlockstate(final Context<Block, T> ctx, final Provider prov) {
         prov.horizontalBlock(ctx.getEntry(),
                 blockState -> {
                     final boolean inverted = blockState.getValue(RedstoneInductorBlock.INVERTED);
@@ -60,12 +60,12 @@ public class SimBlockStateGen {
                 });
     }
 
-    public static <T extends DirectionalAxisKineticBlock> void directionalPoweredAxisBlockstate(final DataGenContext<Block, T> ctx, final RegistrateBlockstateProvider prov) {
-        BlockStateGen.directionalAxisBlock(ctx, prov, (blockState, vertical) -> prov.models()
+    public static <T extends Block> void directionalPoweredAxisBlockstate(final Context<Block, T> ctx, final Provider prov) {
+        NativeBlockStateGen.directionalAxisBlock(ctx, prov, (blockState, vertical) -> prov.models()
                 .getExistingFile(prov.modLoc("block/" + ctx.getName() + "/block_" + (vertical ? "vertical" : "horizontal") + (blockState.getValue(BlockStateProperties.POWERED) ? "_powered" : ""))));
     }
 
-    public static <I extends BlockItem> NonNullBiConsumer<DataGenContext<Item, I>, RegistrateItemModelProvider> coloredBlockItemModel(final String texture, final String... folders) {
+    public static <I extends BlockItem> NonNullBiConsumer<Context<Item, I>, Provider> coloredBlockItemModel(final String texture, final String... folders) {
         return (c, p) -> {
             String path = "block";
             for (final String folder : folders)
@@ -75,7 +75,7 @@ public class SimBlockStateGen {
         };
     }
 
-    public static <T extends AbstractDirectionalAxisBlock> void directionalAxisBlock(final DataGenContext<Block, T> ctx, final RegistrateBlockstateProvider prov) {
+    public static <T extends Block> void directionalAxisBlock(final Context<Block, T> ctx, final Provider prov) {
         SimBlockStateService.INSTANCE.directionalAxisBlock(ctx, prov, (blockState, vertical) -> prov.models()
                 .getExistingFile(prov.modLoc("block/" + ctx.getName() + "/block_" + (vertical ? "vertical" : "horizontal"))));
     }
@@ -93,7 +93,7 @@ public class SimBlockStateGen {
     }
 
     public static <I extends BlockItem, P> NonNullFunction<ItemBuilder<I, P>, P> customItemModel(final Identifier path) {
-        return b -> b.model(SimBlockStateGen.customBlockItemModel(path))
+        return b -> b.onRegister(dev.simulated_team.simulated.port.data.NativeData.itemGenerator(SimBlockStateGen.customBlockItemModel(path)))
                 .build();
     }
 
@@ -102,7 +102,7 @@ public class SimBlockStateGen {
      * models/block/folders[0]/folders[1]/.../item.json "_" will be replaced by the
      * item name
      */
-    public static <I extends BlockItem> NonNullBiConsumer<DataGenContext<Item, I>, RegistrateItemModelProvider> customBlockItemModel(
+    public static <I extends BlockItem> NonNullBiConsumer<Context<Item, I>, Provider> customBlockItemModel(
             final Identifier path) {
         return (c, p) -> {
             p.withExistingParent(c.getName(), path);

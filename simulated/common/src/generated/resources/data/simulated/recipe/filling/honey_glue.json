@@ -1,13 +1,10 @@
 {
   "type": "create:filling",
   "ingredients": [
+    "#c:plates/iron",
     {
-      "tag": "c:plates/iron"
-    },
-    {
-      "type": "neoforge:tag",
-      "amount": 500,
-      "tag": "c:honey"
+      "ingredient": "#c:honey",
+      "amount": 500
     }
   ],
   "results": [

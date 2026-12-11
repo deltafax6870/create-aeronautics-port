@@ -87,7 +87,7 @@ public class PhysicsStaffClientHandler {
 
         if (player.isLocalPlayer() && !camera.isDetached()) {
             final Vec3 savedPos = PhysicsStaffItemRenderer.getFirstPersonFocusPos(pt)
-                    .add(player.getPosition(pt)).add(0, Mth.lerp(pt, camera.eyeHeightOld, camera.eyeHeight), 0);
+                    .add(camera.position());
 
             return savedPos;
         }

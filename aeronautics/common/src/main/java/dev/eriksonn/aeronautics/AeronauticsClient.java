@@ -20,6 +20,8 @@ public class AeronauticsClient {
         AeroSituationalMusic.init();
         AeroClickInteractions.init();
 
+        dev.ryanhcode.sable.port.SableCustomLayers.register(AeroRenderTypes.levitite());
+        dev.ryanhcode.sable.port.SableCustomLayers.register(AeroRenderTypes.levititeGhosts());
         registerEvents();
     }
 
@@ -35,6 +37,10 @@ public class AeronauticsClient {
                                                            camera,
                                                            frustum) -> {
             ClientBalloonEffectRenderer.onRenderLevelStage(stage, frustumMatrix, projectionMatrix, renderTick);
+            if (stage == VeilRenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES && foundry.veil.api.compat.SodiumCompat.isLoaded()) {
+                var pos = camera.position();
+                dev.eriksonn.aeronautics.port.LevititeSodiumMeshes.draw(frustumMatrix, projectionMatrix, pos.x, pos.y, pos.z);
+            }
         });
 
         VeilEventPlatform.INSTANCE.onVeilRegisterBlockLayers(registry -> {

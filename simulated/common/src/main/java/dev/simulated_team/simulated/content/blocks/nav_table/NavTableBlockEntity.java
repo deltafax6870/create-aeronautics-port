@@ -332,6 +332,12 @@ public class NavTableBlockEntity extends SmartBlockEntity implements Clearable {
         return oldStack;
     }
 
+    @Override
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        if (this.level != null && !this.level.isClientSide()) dropHeldItem();
+        super.preRemoveSideEffects(pos, state);
+    }
+
     public void dropHeldItem() {
         ItemStack heldItem = this.getHeldItem();
         if (heldItem.isEmpty()) {

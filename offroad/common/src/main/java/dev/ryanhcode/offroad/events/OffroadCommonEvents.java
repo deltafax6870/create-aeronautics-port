@@ -17,7 +17,7 @@ import java.util.function.Consumer;
 
 public class OffroadCommonEvents {
 
-    public static void modifyDefaultComponents(final BiConsumer<ItemLike, Consumer<DataComponentPatch.Builder>> modify) {
+    public static void modifyDefaultComponents(final BiConsumer<ItemLike, Consumer<net.minecraft.core.component.DataComponentMap.Builder>> modify) {
         modify.accept(AllBlocks.FLYWHEEL, builder -> { builder.set(OffroadDataComponents.TIRE, TireLike.FLYWHEEL); });
         modify.accept(AllBlocks.LARGE_WATER_WHEEL, builder -> { builder.set(OffroadDataComponents.TIRE, TireLike.LARGE_WATER_WHEEL); });
         modify.accept(AllBlocks.CRUSHING_WHEEL, builder -> { builder.set(OffroadDataComponents.TIRE, TireLike.CRUSHING_WHEEL); });

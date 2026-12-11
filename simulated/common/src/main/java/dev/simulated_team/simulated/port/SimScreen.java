@@ -13,15 +13,17 @@ public abstract class SimScreen extends AbstractSimiScreen {
     protected int guiTop;
     private int windowWidth;
     private int windowHeight;
+    private int windowOffsetX, windowOffsetY;
     private MouseButtonEvent activeMouseEvent;
     private boolean doubleClick;
 
     protected SimScreen() { super(Component.empty()); }
     protected SimScreen(Component title) { super(title); }
     protected void setWindowSize(int width, int height) { windowWidth = width; windowHeight = height; }
+    protected void setWindowOffset(int x, int y) { windowOffsetX = x; windowOffsetY = y; }
     @Override protected void init() {
-        guiLeft = (width - windowWidth) / 2;
-        guiTop = (height - windowHeight) / 2;
+        guiLeft = (width - windowWidth) / 2 + windowOffsetX;
+        guiTop = (height - windowHeight) / 2 + windowOffsetY;
         super.init();
     }
     @Override public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {

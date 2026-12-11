@@ -23,7 +23,7 @@ public class SimMechanicalCraftingRecipes extends MechanicalCraftingRecipeGen {
                     .patternLine("BBBBT")
                     .patternLine("BBBBB")
                     .patternLine(" GPG ")
-                    .key('B', Ingredient.of(ItemTags.BUTTONS))
+                    .key('B', Ingredient.of(net.minecraft.core.registries.BuiltInRegistries.ITEM.getOrThrow(ItemTags.BUTTONS)))
                     .key('T', AllItems.TRANSMITTER)
                     .key('G', CommonMetal.GOLD.plates)
                     .key('P', AllItems.PRECISION_MECHANISM)
@@ -59,8 +59,8 @@ public class SimMechanicalCraftingRecipes extends MechanicalCraftingRecipeGen {
             );
 
 
-    public SimMechanicalCraftingRecipes(final PackOutput output, final CompletableFuture<HolderLookup.Provider> registries) {
-        super(output, registries, Simulated.MOD_ID);
+    public SimMechanicalCraftingRecipes(HolderLookup.Provider registries, net.minecraft.data.recipes.RecipeOutput recipeOutput) {
+        super(registries, recipeOutput, Simulated.MOD_ID);
     }
 
 
@@ -68,4 +68,5 @@ public class SimMechanicalCraftingRecipes extends MechanicalCraftingRecipeGen {
     public String getName() {
         return "Simulated's Marvelous Mechanical Crafting Recipes";
     }
+    public void emitRecipes() { super.buildRecipes(); }
 }

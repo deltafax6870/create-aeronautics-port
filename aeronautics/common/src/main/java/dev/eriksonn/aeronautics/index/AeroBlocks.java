@@ -6,8 +6,8 @@ import com.simibubi.create.api.behaviour.display.DisplaySource;
 import com.simibubi.create.content.decoration.encasing.EncasingRegistry;
 import com.simibubi.create.foundation.block.DyedBlockList;
 import com.simibubi.create.foundation.block.connected.SimpleCTBehaviour;
-import com.simibubi.create.foundation.data.AssetLookup;
-import com.simibubi.create.foundation.data.BlockStateGen;
+import dev.simulated_team.simulated.port.data.NativeAssetLookup;
+import dev.simulated_team.simulated.port.data.NativeBlockStateGen;
 import com.simibubi.create.foundation.data.SharedProperties;
 import com.simibubi.create.foundation.data.recipe.CommonMetal;
 import com.simibubi.create.foundation.utility.DyeHelper;
@@ -61,7 +61,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
-import net.neoforged.neoforge.client.model.generators.ConfiguredModel;
+import dev.simulated_team.simulated.port.data.NativeData.ConfiguredModel;
 import net.neoforged.neoforge.common.Tags;
 
 import static com.simibubi.create.foundation.data.CreateRegistrate.connectedTextures;
@@ -87,24 +87,24 @@ public class AeroBlocks {
                     AeroSoundEvents.ENVELOPE_HIT::event,
                     () -> SoundEvents.WOOL_FALL)))
             .properties(p -> p.mapColor(DyeColor.WHITE))
-            .blockstate((c, p) -> p.simpleBlock(c.get(), p.models()
-                    .cubeAll(c.getName(), p.modLoc("block/envelope_block/envelope_" + DyeColor.WHITE.getName()))))
-            .recipe((c, p) -> {
-                ShapedRecipeBuilder.shaped(RecipeCategory.MISC, c.get(), 4)
+            .onRegister(dev.simulated_team.simulated.port.data.NativeData.blockGenerator((c, p) -> p.simpleBlock(c.get(), p.models()
+                    .cubeAll(c.getName(), p.modLoc("block/envelope_block/envelope_" + DyeColor.WHITE.getName())))))
+            .onRegister(dev.simulated_team.simulated.port.data.NativeData.recipeGenerator((c, p) -> {
+                ShapedRecipeBuilder.shaped(net.minecraft.core.registries.BuiltInRegistries.ITEM, RecipeCategory.MISC, c.get(), 4)
                         .pattern("WS")
                         .pattern("SW")
                         .define('W', DyeHelper.getWoolOfDye(DyeColor.WHITE))
                         .define('S', Items.STICK)
                         .group("aeronautics:envelope")
-                        .unlockedBy("has_ingredient", RegistrateRecipeProvider.has(net.minecraft.tags.ItemTags.WOOL))
+                        .unlockedBy("has_ingredient", dev.simulated_team.simulated.port.data.NativeRecipes.has(net.minecraft.tags.ItemTags.WOOL))
                         .save(p);
-                ShapelessRecipeBuilder.shapeless(RecipeCategory.BUILDING_BLOCKS, c.get())
+                ShapelessRecipeBuilder.shapeless(net.minecraft.core.registries.BuiltInRegistries.ITEM, RecipeCategory.BUILDING_BLOCKS, c.get())
                         .group("aeronautics:envelope")
                         .requires(SimTags.Items.dyesTag(DyeColor.WHITE))
                         .requires(AeroTags.ItemTags.SHAFTLESS_ENVELOPE)
-                        .unlockedBy("has_envelope", RegistrateRecipeProvider.has(AeroTags.ItemTags.ENVELOPE))
-                        .save(p, Simulated.path("crafting/" + c.getName() + "_from_other_envelope"));
-            })
+                        .unlockedBy("has_envelope", dev.simulated_team.simulated.port.data.NativeRecipes.has(AeroTags.ItemTags.ENVELOPE))
+                        .save(p,dev.simulated_team.simulated.port.data.NativeRecipes.key( Simulated.path("crafting/" + c.getName() + "_from_other_envelope")));
+            }))
             .tag(AeroTags.BlockTags.ENVELOPE)
             .tag(net.minecraft.tags.BlockTags.MINEABLE_WITH_AXE)
             .transform(flammable(30, 60))
@@ -131,24 +131,24 @@ public class AeroBlocks {
                                     AeroSoundEvents.ENVELOPE_HIT::event,
                                     () -> SoundEvents.WOOL_FALL)))
                     .properties(p -> p.mapColor(color))
-                    .blockstate((c, p) -> p.simpleBlock(c.get(), p.models()
-                            .cubeAll(c.getName(), p.modLoc("block/envelope_block/envelope_" + colorName))))
-                    .recipe((c, p) ->{
-                    ShapedRecipeBuilder.shaped(RecipeCategory.MISC, c.get(), 4)
+                    .onRegister(dev.simulated_team.simulated.port.data.NativeData.blockGenerator((c, p) -> p.simpleBlock(c.get(), p.models()
+                            .cubeAll(c.getName(), p.modLoc("block/envelope_block/envelope_" + colorName)))))
+                    .onRegister(dev.simulated_team.simulated.port.data.NativeData.recipeGenerator((c, p) ->{
+                    ShapedRecipeBuilder.shaped(net.minecraft.core.registries.BuiltInRegistries.ITEM, RecipeCategory.MISC, c.get(), 4)
                             .pattern("WS")
                             .pattern("SW")
                             .define('W', DyeHelper.getWoolOfDye(color))
                             .define('S', Items.STICK)
                             .group("aeronautics:envelope")
-                            .unlockedBy("has_ingredient", RegistrateRecipeProvider.has(net.minecraft.tags.ItemTags.WOOL))
+                            .unlockedBy("has_ingredient", dev.simulated_team.simulated.port.data.NativeRecipes.has(net.minecraft.tags.ItemTags.WOOL))
                             .save(p);
-                    ShapelessRecipeBuilder.shapeless(RecipeCategory.BUILDING_BLOCKS, c.get())
+                    ShapelessRecipeBuilder.shapeless(net.minecraft.core.registries.BuiltInRegistries.ITEM, RecipeCategory.BUILDING_BLOCKS, c.get())
                             .group("aeronautics:envelope")
                             .requires(SimTags.Items.dyesTag(color))
                             .requires(AeroTags.ItemTags.SHAFTLESS_ENVELOPE)
-                            .unlockedBy("has_envelope", RegistrateRecipeProvider.has(AeroTags.ItemTags.ENVELOPE))
-                            .save(p, Simulated.path("crafting/" + c.getName() + "_from_other_envelope"));
-                    })
+                            .unlockedBy("has_envelope", dev.simulated_team.simulated.port.data.NativeRecipes.has(AeroTags.ItemTags.ENVELOPE))
+                            .save(p,dev.simulated_team.simulated.port.data.NativeRecipes.key( Simulated.path("crafting/" + c.getName() + "_from_other_envelope")));
+                    }))
                     .tag(AeroTags.BlockTags.ENVELOPE)
                     .tag(net.minecraft.tags.BlockTags.MINEABLE_WITH_AXE)
                     .transform(CreativeTabItemTransforms.VisibilityType.SEARCH_ONLY.applyBlock())
@@ -177,10 +177,10 @@ public class AeroBlocks {
                                 () -> SoundEvents.WOOL_FALL)))
                 .properties(p -> p.mapColor(color))
                 .transform(b -> b.transform(EncasingRegistry.addVariantTo(AllBlocks.SHAFT)))
-                .blockstate((c, p) -> BlockStateGen.axisBlock(c, p, blockState -> p.models()
+                .onRegister(dev.simulated_team.simulated.port.data.NativeData.blockGenerator((c, p) -> NativeBlockStateGen.axisBlock(c, p, blockState -> p.models()
                         .withExistingParent(colorName + "_envelope_encased_shaft",
                                 p.modLoc("block/envelope_encased_shaft/block"))
-                        .texture("0", p.modLoc("block/envelope_block/envelope_" + colorName))))
+                        .texture("0", p.modLoc("block/envelope_block/envelope_" + colorName)))))
                 .loot((p, b) -> p.add(b, p.createSingleItemTable(DYED_ENVELOPE_BLOCKS.get(color))
                         .withPool(p.applyExplosionCondition(AllBlocks.SHAFT.get(), LootPool.lootPool()
                                 .setRolls(ConstantValue.exactly(1.0F))
@@ -191,7 +191,7 @@ public class AeroBlocks {
                 .transform(CreativeTabItemTransforms.VisibilityType.INVISIBLE.applyBlock())
                 .item()
                 .tag(AeroTags.ItemTags.ENVELOPE)
-                .transform(b -> b.model(SimBlockStateGen.coloredBlockItemModel("envelope_block/envelope_" + colorName, "envelope_encased_shaft/item")).build())
+                .transform(b -> b.onRegister(dev.simulated_team.simulated.port.data.NativeData.itemGenerator(SimBlockStateGen.coloredBlockItemModel("envelope_block/envelope_" + colorName, "envelope_encased_shaft/item"))).build())
                 .register();
     });
 
@@ -202,17 +202,17 @@ public class AeroBlocks {
                     .properties(p -> p.sound(SoundType.NETHERITE_BLOCK))
                     .properties(BlockBehaviour.Properties::noOcclusion)
                     .properties(p -> p.lightLevel(HotAirBurnerBlock::getLightPower))
-                    .blockstate((ctx, prov) ->
-                            BlockStateGen.simpleBlock(ctx, prov,
+                    .onRegister(dev.simulated_team.simulated.port.data.NativeData.blockGenerator((ctx, prov) ->
+                            NativeBlockStateGen.simpleBlock(ctx, prov,
                                     blockState -> prov.models().getExistingFile(
                                             prov.modLoc("block/" + ctx.getName() + "/block_" + blockState.getValue(HotAirBurnerBlock.VARIANT).getSerializedName()))
                             )
-                    )
+                    ))
                     .transform(DisplaySource.displaySource(AeroDisplaySources.GAS_DISPLAY))
                     .transform(pickaxeOnly())
                     .item()
                     .transform(customItemModel())
-                    .recipe((c, p) -> ShapedRecipeBuilder.shaped(RecipeCategory.MISC, c.get(), 1)
+                    .onRegister(dev.simulated_team.simulated.port.data.NativeData.recipeGenerator((c, p) -> ShapedRecipeBuilder.shaped(net.minecraft.core.registries.BuiltInRegistries.ITEM, RecipeCategory.MISC, c.get(), 1)
                             .pattern("S S")
                             .pattern("SCS")
                             .pattern("ARA")
@@ -220,8 +220,8 @@ public class AeroBlocks {
                             .define('A', AllItems.ANDESITE_ALLOY)
                             .define('C', AeroTags.ItemTags.BURNER_FIRE)
                             .define('R', Tags.Items.DUSTS_REDSTONE)
-                            .unlockedBy("has_ingredient", RegistrateRecipeProvider.has(Tags.Items.DUSTS_REDSTONE))
-                            .save(p))
+                            .unlockedBy("has_ingredient", dev.simulated_team.simulated.port.data.NativeRecipes.has(Tags.Items.DUSTS_REDSTONE))
+                            .save(p)))
                     .register();
 
     public static final BlockEntry<SteamVentBlock> STEAM_VENT =
@@ -229,20 +229,20 @@ public class AeroBlocks {
                     .initialProperties(SharedProperties::stone)
                     .properties(p -> p.sound(SoundType.NETHERITE_BLOCK))
                     .properties(BlockBehaviour.Properties::noOcclusion)
-                    .blockstate((ctx, prov) ->
+                    .onRegister(dev.simulated_team.simulated.port.data.NativeData.blockGenerator((ctx, prov) ->
                             prov.horizontalBlock(ctx.get(), blockState -> prov.models()
-                                    .getExistingFile(prov.modLoc("block/" + ctx.getName() + "/block_" + (blockState.getValue(SteamVentBlock.VARIANT).getSerializedName())))))
+                                    .getExistingFile(prov.modLoc("block/" + ctx.getName() + "/block_" + (blockState.getValue(SteamVentBlock.VARIANT).getSerializedName()))))))
                     .item()
                     .transform(customItemModel())
                     .transform(DisplaySource.displaySource(AeroDisplaySources.GAS_DISPLAY))
                     .tag(net.minecraft.tags.BlockTags.MINEABLE_WITH_PICKAXE)
-                    .recipe((c, p) -> ShapedRecipeBuilder.shaped(RecipeCategory.MISC, c.get(), 1)
+                    .onRegister(dev.simulated_team.simulated.port.data.NativeData.recipeGenerator((c, p) -> ShapedRecipeBuilder.shaped(net.minecraft.core.registries.BuiltInRegistries.ITEM, RecipeCategory.MISC, c.get(), 1)
                             .pattern("G")
                             .pattern("C")
                             .define('G', AeroTags.ItemTags.GOLD_SHEET)
                             .define('C', Blocks.COPPER_BLOCK)
-                            .unlockedBy("has_ingredient", RegistrateRecipeProvider.has(CommonMetal.COPPER.ingots))
-                            .save(p))
+                            .unlockedBy("has_ingredient", dev.simulated_team.simulated.port.data.NativeRecipes.has(CommonMetal.COPPER.ingots))
+                            .save(p)))
                     .register();
 
     public static final BlockEntry<PropellerBearingBlock> PROPELLER_BEARING =
@@ -251,19 +251,19 @@ public class AeroBlocks {
                     .properties(p -> p.sound(SoundType.COPPER))
                     .properties(BlockBehaviour.Properties::noOcclusion)
                     .transform(AeroStress.setImpact(2.0))
-                    .blockstate((ctx, prov) -> SimBlockStateGen.facingBlockstate(ctx, prov, "block/propeller_bearing/block"))
+                    .onRegister(dev.simulated_team.simulated.port.data.NativeData.blockGenerator((ctx, prov) -> SimBlockStateGen.facingBlockstate(ctx, prov, "block/propeller_bearing/block")))
                     .transform(axeOrPickaxe())
                     .item()
                     .transform(customItemModel())
-                    .recipe((c, p) -> ShapedRecipeBuilder.shaped(RecipeCategory.MISC, c.get(), 1)
+                    .onRegister(dev.simulated_team.simulated.port.data.NativeData.recipeGenerator((c, p) -> ShapedRecipeBuilder.shaped(net.minecraft.core.registries.BuiltInRegistries.ITEM, RecipeCategory.MISC, c.get(), 1)
                             .pattern(" A ")
                             .pattern(" S ")
                             .pattern(" B ")
                             .define('A', net.minecraft.tags.ItemTags.WOODEN_SLABS)
                             .define('B', AllBlocks.BRASS_CASING)
                             .define('S', CommonMetal.IRON.plates)
-                            .unlockedBy("has_ingredient", RegistrateRecipeProvider.has(AllBlocks.BRASS_CASING))
-                            .save(p))
+                            .unlockedBy("has_ingredient", dev.simulated_team.simulated.port.data.NativeRecipes.has(AllBlocks.BRASS_CASING))
+                            .save(p)))
                     .register();
     public static final BlockEntry<GyroscopicPropellerBearingBlock> GYROSCOPIC_PROPELLER_BEARING =
             REGISTRATE.block("gyroscopic_propeller_bearing", GyroscopicPropellerBearingBlock::new)
@@ -271,20 +271,20 @@ public class AeroBlocks {
                     .properties(p -> p.sound(SoundType.COPPER))
                     .transform(AeroStress.setImpact(2.0))
                     .properties(BlockBehaviour.Properties::noOcclusion)
-                    .blockstate(
-                            (ctx, prov) -> SimBlockStateGen.facingBlockstate(ctx, prov, "block/gyroscopic_propeller_bearing/block"))
+                    .onRegister(dev.simulated_team.simulated.port.data.NativeData.blockGenerator(
+                            (ctx, prov) -> SimBlockStateGen.facingBlockstate(ctx, prov, "block/gyroscopic_propeller_bearing/block")))
                     .transform(axeOrPickaxe())
                     .item()
                     .transform(customItemModel())
-                    .recipe((c, p) -> ShapedRecipeBuilder.shaped(RecipeCategory.MISC, c.get(), 1)
+                    .onRegister(dev.simulated_team.simulated.port.data.NativeData.recipeGenerator((c, p) -> ShapedRecipeBuilder.shaped(net.minecraft.core.registries.BuiltInRegistries.ITEM, RecipeCategory.MISC, c.get(), 1)
                             .pattern(" A ")
                             .pattern(" G ")
                             .pattern(" B ")
                             .define('A', net.minecraft.tags.ItemTags.WOODEN_SLABS)
                             .define('B', AllBlocks.BRASS_CASING)
                             .define('G', SimItems.GYRO_MECHANISM)
-                            .unlockedBy("has_ingredient", RegistrateRecipeProvider.has(AllBlocks.BRASS_CASING))
-                            .save(p))
+                            .unlockedBy("has_ingredient", dev.simulated_team.simulated.port.data.NativeRecipes.has(AllBlocks.BRASS_CASING))
+                            .save(p)))
                     .register();
 
     public static final BlockEntry<SmartPropellerBlock> SMART_PROPELLER =
@@ -292,25 +292,25 @@ public class AeroBlocks {
                     .initialProperties(SharedProperties::softMetal)
                     .transform(axeOrPickaxe())
                     .transform(AeroStress.setImpact(4.0))
-                    .blockstate((ctx, prov) -> {
+                    .onRegister(dev.simulated_team.simulated.port.data.NativeData.blockGenerator((ctx, prov) -> {
                         prov.getVariantBuilder(ctx.getEntry()).forAllStates((state) ->
-                                ConfiguredModel.builder().modelFile(AssetLookup.partialBaseModel(ctx, prov))
+                                ConfiguredModel.builder().modelFile(NativeAssetLookup.partialBaseModel(ctx, prov))
                                         .rotationY(state.getValue(BlockStateProperties.HORIZONTAL_AXIS) == Direction.Axis.X ? 90 : 0)
                                         .rotationX(state.getValue(SmartPropellerBlock.CEILING) ? 180 : 0)
                                         .build());
-                    })
+                    }))
                     .item()
                     .transform(customItemModel())
-                    .recipe((c, p) -> ShapedRecipeBuilder.shaped(RecipeCategory.MISC, c.get(), 2)
+                    .onRegister(dev.simulated_team.simulated.port.data.NativeData.recipeGenerator((c, p) -> ShapedRecipeBuilder.shaped(net.minecraft.core.registries.BuiltInRegistries.ITEM, RecipeCategory.MISC, c.get(), 2)
                             .pattern("P")
                             .pattern("G")
                             .pattern("B")
                             .define('P', AllItems.PROPELLER)
                             .define('G', SimItems.GYRO_MECHANISM)
                             .define('B', AllBlocks.BRASS_CASING)
-                            .unlockedBy("has_ingredient", RegistrateRecipeProvider.has(SimItems.GYRO_MECHANISM))
+                            .unlockedBy("has_ingredient", dev.simulated_team.simulated.port.data.NativeRecipes.has(SimItems.GYRO_MECHANISM))
                             .save(p)
-                    )
+                    ))
                     .register();
 
     public static final BlockEntry<AndesitePropellerBlock> ANDESITE_PROPELLER =
@@ -319,26 +319,26 @@ public class AeroBlocks {
                     .transform(axeOrPickaxe())
                     .properties(p -> p.sound(SoundType.WOOD))
                     .transform(AeroStress.setImpact(4.0))
-                    .blockstate(BlockStateGen.directionalBlockProvider(true))
+                    .onRegister(dev.simulated_team.simulated.port.data.NativeData.blockGenerator(NativeBlockStateGen.directionalBlockProvider(true)))
                     .item()
                     .transform(customItemModel())
-                    .recipe((c, p) -> {
-                        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, c.get(), 1)
+                    .onRegister(dev.simulated_team.simulated.port.data.NativeData.recipeGenerator((c, p) -> {
+                        ShapelessRecipeBuilder.shapeless(net.minecraft.core.registries.BuiltInRegistries.ITEM, RecipeCategory.MISC, c.get(), 1)
                                 .requires(AeroBlocks.WOODEN_PROPELLER.get())
                                 .group("aeronautics:propeller_style")
-                                .unlockedBy("has_ingredient", RegistrateRecipeProvider.has(AllItems.PROPELLER.get()))
-                                .save(p, Aeronautics.path(c.getName() + "_from_andesite"));
+                                .unlockedBy("has_ingredient", dev.simulated_team.simulated.port.data.NativeRecipes.has(AllItems.PROPELLER.get()))
+                                .save(p,dev.simulated_team.simulated.port.data.NativeRecipes.key( Aeronautics.path(c.getName() + "_from_andesite")));
 
-                        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, c.get(), 1)
+                        ShapedRecipeBuilder.shaped(net.minecraft.core.registries.BuiltInRegistries.ITEM, RecipeCategory.MISC, c.get(), 1)
                                 .pattern("P")
                                 .pattern("C")
                                 .pattern("S")
                                 .define('P', AllItems.PROPELLER)
                                 .define('C', ItemTags.WOODEN_SLABS)
                                 .define('S', AllBlocks.SHAFT)
-                                .unlockedBy("has_ingredient", RegistrateRecipeProvider.has(AllItems.PROPELLER.get()))
+                                .unlockedBy("has_ingredient", dev.simulated_team.simulated.port.data.NativeRecipes.has(AllItems.PROPELLER.get()))
                                 .save(p);
-                    })
+                    }))
                     .register();
 
     public static final BlockEntry<WoodenPropellerBlock> WOODEN_PROPELLER =
@@ -347,14 +347,14 @@ public class AeroBlocks {
                     .transform(axeOrPickaxe())
                     .properties(p -> p.sound(SoundType.WOOD))
                     .transform(AeroStress.setImpact(4.0))
-                    .blockstate(BlockStateGen.directionalBlockProvider(true))
-                    .recipe((c, p) -> {
-                        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, c.get(), 1)
+                    .onRegister(dev.simulated_team.simulated.port.data.NativeData.blockGenerator(NativeBlockStateGen.directionalBlockProvider(true)))
+                    .onRegister(dev.simulated_team.simulated.port.data.NativeData.recipeGenerator((c, p) -> {
+                        ShapelessRecipeBuilder.shapeless(net.minecraft.core.registries.BuiltInRegistries.ITEM, RecipeCategory.MISC, c.get(), 1)
                                 .requires(AeroBlocks.ANDESITE_PROPELLER)
                                 .group("aeronautics:propeller_style")
-                                .unlockedBy("has_ingredient", RegistrateRecipeProvider.has(AllItems.PROPELLER))
-                                .save(p, Aeronautics.path(c.getName() + "_from_andesite"));
-                    })
+                                .unlockedBy("has_ingredient", dev.simulated_team.simulated.port.data.NativeRecipes.has(AllItems.PROPELLER))
+                                .save(p,dev.simulated_team.simulated.port.data.NativeRecipes.key( Aeronautics.path(c.getName() + "_from_andesite")));
+                    }))
                     .item()
                     .transform(customItemModel())
                     .register();
@@ -362,7 +362,7 @@ public class AeroBlocks {
     public static final BlockEntry<MountedPotatoCannonBlock> MOUNTED_POTATO_CANNON =
             REGISTRATE.block("mounted_potato_cannon", MountedPotatoCannonBlock::new)
                     .initialProperties(SharedProperties::stone)
-                    .blockstate(AeroBlockStateGen::directionalPoweredAxisBlockstate)
+                    .onRegister(dev.simulated_team.simulated.port.data.NativeData.blockGenerator(AeroBlockStateGen::directionalPoweredAxisBlockstate))
                     .properties(BlockBehaviour.Properties::noOcclusion)
                     .transform(AeroStress.setImpact(2.0))
                     .transform(pickaxeOnly())
@@ -411,8 +411,8 @@ public class AeroBlocks {
                     .register();
 
     private static <B extends Block, R> NonNullUnaryOperator<BlockBuilder<B, R>> flammable(final int encouragement, final int flamability) {
-        return builder -> builder.onRegisterAfter(Registries.BLOCK, block -> ((FireBlock) Blocks.FIRE)
-                .setFlammable(block, encouragement, flamability));
+        return builder -> builder.onRegisterAfter(Registries.BLOCK, block -> ((dev.simulated_team.simulated.mixin.accessor.FireBlockInvoker) Blocks.FIRE)
+                .simulated$setFlammable(block, encouragement, flamability));
     }
 
     public static void init() {

@@ -89,8 +89,8 @@ public class ModulatingLinkedReceiverScreen extends SimScreen {
                 .withShiftStep(10)
                 .setState(this.be.maxRange)
                 .onChanged();
-        this.addRenderableWidgets(this.minScroll);
-        this.addRenderableWidgets(this.maxScroll);
+        this.addRenderableWidget(this.minScroll);
+        this.addRenderableWidget(this.maxScroll);
 
     }
 

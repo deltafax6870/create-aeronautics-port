@@ -12,8 +12,8 @@ public class LevititeBlendNeoForge extends BaseFlowingFluid implements LevititeB
 	}
 
 	@Override
-	public void tick(Level level, BlockPos pos, FluidState state) {
-		super.tick(level, pos, state);
+	public void tick(net.minecraft.server.level.ServerLevel level, BlockPos pos, net.minecraft.world.level.block.state.BlockState blockState, FluidState state) {
+		super.tick(level, pos, blockState, state);
 		LevititeBlendDummyInterface.super.levititeBlendTick(level, pos, state);
 	}
 

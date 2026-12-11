@@ -17,10 +17,10 @@ public class SimulatedNeoForgeClient {
 	public SimulatedNeoForgeClient(final IEventBus modEventBus, final ModContainer container) {
 		container.registerExtensionPoint(IConfigScreenFactory.class, ((c, l) -> new ConfigurationScreen(c, l)));
 
-		NeoForge.EVENT_BUS.register(SimNeoForgeClientEvents.class);
-		modEventBus.register(SimNeoForgeClientEvents.ModBusEvents.class);
+
 		SimulatedClient.PLUNGER_LAUNCHER_RENDER_HANDLER.registerListeners(NeoForge.EVENT_BUS);
 
+		modEventBus.addListener(dev.simulated_team.simulated.port.SimBlockLayerModels::modify);
 		SimulatedClient.init();
 	}
 

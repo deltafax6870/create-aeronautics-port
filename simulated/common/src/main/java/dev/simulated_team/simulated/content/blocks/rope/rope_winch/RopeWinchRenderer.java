@@ -61,7 +61,7 @@ public class RopeWinchRenderer extends SimSafeBlockEntityRenderer<RopeWinchBlock
     }
 
     protected void renderSafe(final RopeWinchBlockEntity be, final float partialTicks, final PoseStack ms, final MultiBufferSource buffer, final int light, final int overlay) {
-        FilteringRenderer.renderOnBlockEntity(be, partialTicks, ms, buffer, light, overlay);
+        dev.simulated_team.simulated.port.SimNativeItems.filtering(be, ms, buffer, light);
         this.renderComponents(be, partialTicks, ms, buffer, light, overlay);
     }
 
@@ -90,12 +90,21 @@ public class RopeWinchRenderer extends SimSafeBlockEntityRenderer<RopeWinchBlock
                 speed = facing.getAxisDirection() == Direction.AxisDirection.NEGATIVE == (state.getValue(AXIS_ALONG_FIRST_COORDINATE)) ? 1.0f : -1.0f;
             }
 
-            AbstractPulleyRenderer.scrollCoil(ropeCoil, this.getCoilShift(), be.clientAngle.getValue(partialTicks), speed);
+            scrollCoil(ropeCoil, this.getCoilShift(), be.clientAngle.getValue(partialTicks), speed);
 
             transform(ropeCoil, state, true).renderInto(ms, vb);
         }
         ms.popPose();
         RopeStrandRenderer.render(be, be.getRopeHolder(), partialTicks, ms, buffer);
+    }
+
+    /** Preserve Create's wrapped half-sprite coil animation with the native two-axis UV API. */
+    private static void scrollCoil(SimBuffer coil, SpriteShiftEntry shift, float angle, float speed) {
+        if (angle == 0) return;
+        float phase = angle * speed * .5f + 3f / 16f;
+        float scroll = (float) (-phase - Math.floor(-2 * phase) * .5);
+        float spriteHeight = shift.getTarget().getV1() - shift.getTarget().getV0();
+        coil.shiftUVScrolling(shift, 0, scroll * spriteHeight);
     }
 
     protected SpriteShiftEntry getCoilShift() {

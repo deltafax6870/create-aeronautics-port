@@ -11,7 +11,8 @@
   ],
   "client": [
     "client.multimining_destruction_progress.LevelRenderMixin",
-    "client.multimining_destruction_progress.ClientLevelAccessor"
+    "client.multimining_destruction_progress.ClientLevelAccessor",
+    "client.RockCuttingWheelClientMixin"
   ],
   "server": [],
   "injectors": {

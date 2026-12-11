@@ -32,11 +32,9 @@ public class AeroPonderTags {
 
         // Aero Tags
 
-        helper.registerTag(LEVITITE_BREAKABLE)
-                .item(AeroLevititeService.INSTANCE.getBucket())
-                .title("Breaks When Crystallizing")
-                .description("Blocks that are broken when nearby Levitite Blend crystallizes into Levitite. Useful for making molds for casting")
-                .register();
+        dev.simulated_team.simulated.port.SimPonderItemTags.register(helper,LEVITITE_BREAKABLE,
+                () -> AeroLevititeService.INSTANCE.getBucket(),"Breaks When Crystallizing",
+                "Blocks that are broken when nearby Levitite Blend crystallizes into Levitite. Useful for making molds for casting");
 
         itemHelper.addToTag(LEVITITE_BREAKABLE).add(AeroLevititeService.INSTANCE.getBucket());
         itemHelper.addToTag(LEVITITE_BREAKABLE)

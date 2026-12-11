@@ -17,6 +17,7 @@ public enum SimKeys {
 	;
 
 
+	public static final KeyMapping.Category CATEGORY = new KeyMapping.Category(Simulated.path("controls"));
 	private KeyMapping keybind;
 	private final String description;
 	private final String translation;
@@ -51,7 +52,7 @@ public enum SimKeys {
 			if (key.conflictSafe) {
 				key.keybind = new ConflictSafeKeyMapping(key.description, key.key, Simulated.MOD_NAME);
 			} else {
-				key.keybind = new KeyMapping(key.description, key.key, Simulated.MOD_NAME);
+				key.keybind = new KeyMapping(key.description, key.key, CATEGORY);
 			}
 			if (!key.modifiable)
 				continue;

@@ -1,7 +1,7 @@
 package dev.simulated_team.simulated.index;
 
 import com.simibubi.create.content.processing.sequenced.SequencedAssemblyItem;
-import com.simibubi.create.foundation.data.AssetLookup;
+import dev.simulated_team.simulated.port.data.NativeAssetLookup;
 import com.simibubi.create.foundation.data.CreateRegistrate;
 import com.simibubi.create.foundation.data.recipe.CommonMetal;
 import com.tterrag.registrate.builders.ItemBuilder;
@@ -31,38 +31,38 @@ public class SimItems {
 
     public static final ItemEntry<DiagramItem> CONTRAPTION_DIAGRAM =
             REGISTRATE.item("contraption_diagram", DiagramItem::new)
-                    .recipe((c, p) -> ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, c.get(), 1)
+                    .onRegister(dev.simulated_team.simulated.port.data.NativeData.recipeGenerator((c, p) -> ShapelessRecipeBuilder.shapeless(net.minecraft.core.registries.BuiltInRegistries.ITEM, RecipeCategory.MISC, c.get(), 1)
                             .requires(Items.PAPER)
                             .requires(SimBlocks.PHYSICS_ASSEMBLER)
-                            .unlockedBy("has_ingredient", RegistrateRecipeProvider.has(SimBlocks.PHYSICS_ASSEMBLER))
-                            .save(p))
+                            .unlockedBy("has_ingredient", dev.simulated_team.simulated.port.data.NativeRecipes.has(SimBlocks.PHYSICS_ASSEMBLER))
+                            .save(p)))
                     .register();
 
     public static final ItemEntry<SpringItem> SPRING =
             REGISTRATE.item("spring", SpringItem::new)
                     .properties(p -> p.component(SimDataComponents.BOUNCINESS, 1f))
-                    .recipe((ctx, prov) ->
-                            ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ctx.get(), 2)
+                    .onRegister(dev.simulated_team.simulated.port.data.NativeData.recipeGenerator((ctx, prov) ->
+                            ShapedRecipeBuilder.shaped(net.minecraft.core.registries.BuiltInRegistries.ITEM, RecipeCategory.MISC, ctx.get(), 2)
                                     .pattern("S")
                                     .pattern("N")
                                     .pattern("S")
                                     .define('S', CommonMetal.IRON.plates)
                                     .define('N', CommonMetal.IRON.nuggets)
-                                    .unlockedBy("has_ingredient", RegistrateRecipeProvider.has(CommonMetal.IRON.plates))
+                                    .unlockedBy("has_ingredient", dev.simulated_team.simulated.port.data.NativeRecipes.has(CommonMetal.IRON.plates))
                                     .save(prov)
-                    )
+                    ))
                     .register();
 
     public static ItemEntry<RopeItem> ROPE_COUPLING = REGISTRATE
             .item("rope_coupling", RopeItem::new)
-            .recipe((ctx, prov) -> ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ctx.get(), 1)
+            .onRegister(dev.simulated_team.simulated.port.data.NativeData.recipeGenerator((ctx, prov) -> ShapedRecipeBuilder.shaped(net.minecraft.core.registries.BuiltInRegistries.ITEM, RecipeCategory.MISC, ctx.get(), 1)
                     .pattern(" S ")
                     .pattern("NSN")
                     .pattern(" S ")
                     .define('S', Tags.Items.STRINGS)
                     .define('N', Tags.Items.NUGGETS_IRON)
-                    .unlockedBy("has_ingredient", RegistrateRecipeProvider.has(Tags.Items.STRINGS))
-                    .save(prov))
+                    .unlockedBy("has_ingredient", dev.simulated_team.simulated.port.data.NativeRecipes.has(Tags.Items.STRINGS))
+                    .save(prov)))
             .register();
 
     public static ItemEntry<Item> GYRO_MECHANISM = ingredient("gyroscopic_mechanism");
@@ -91,13 +91,13 @@ public class SimItems {
     public static final ItemEntry<PhysicsStaffItem> PHYSICS_STAFF =
             REGISTRATE.item("creative_physics_staff", PhysicsStaffItem::new)
                     .properties(p -> p.rarity(Rarity.EPIC).stacksTo(1))
-                    .model(AssetLookup.itemModelWithPartials())
+                    .onRegister(dev.simulated_team.simulated.port.data.NativeData.itemGenerator(NativeAssetLookup.itemModelWithPartials()))
                     .register();
 
     public static final ItemEntry<PlungerLauncherItem> PLUNGER_LAUNCHER =
             REGISTRATE.item("plunger_launcher", PlungerLauncherItem::new)
                     .properties(p -> p.stacksTo(1).durability(200))
-                    .model(AssetLookup.itemModelWithPartials())
+                    .onRegister(dev.simulated_team.simulated.port.data.NativeData.itemGenerator(NativeAssetLookup.itemModelWithPartials()))
                     .tag(Tags.Items.ENCHANTABLES, ItemTags.DURABILITY_ENCHANTABLE)
                     .register();
 

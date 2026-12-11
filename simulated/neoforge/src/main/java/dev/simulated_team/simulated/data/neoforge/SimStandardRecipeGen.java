@@ -16,8 +16,8 @@ public class SimStandardRecipeGen extends BaseRecipeProvider {
 
     GeneratedRecipe PORTABLE_ENGINE_DYEING = this.createSpecial(PortableEngineDyeingRecipe::new, "crafting", "portable_engine_dyeing");
 
-    public SimStandardRecipeGen(final PackOutput output, final CompletableFuture<HolderLookup.Provider> registries) {
-        super(output, registries, Simulated.MOD_ID);
+    public SimStandardRecipeGen(HolderLookup.Provider registries, net.minecraft.data.recipes.RecipeOutput recipeOutput) {
+        super(registries, recipeOutput, Simulated.MOD_ID);
     }
 
     @Override
@@ -29,8 +29,9 @@ public class SimStandardRecipeGen extends BaseRecipeProvider {
         final Identifier location = Simulated.path(recipeType + "/" + path);
 
         return this.register(consumer -> {
-            final SpecialRecipeBuilder b = SpecialRecipeBuilder.special(builder);
+            final SpecialRecipeBuilder b = SpecialRecipeBuilder.special(() -> builder.apply(CraftingBookCategory.MISC));
             b.save(consumer, location.toString());
         });
     }
+    public void emitRecipes() { super.buildRecipes(); }
 }

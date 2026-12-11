@@ -33,6 +33,8 @@ public class SimulatedAdvancement {
 
     private final Advancement.Builder builder;
     private SimpleSimulatedTrigger builtinTrigger;
+    private final Builder configuration;
+    private boolean displayInitialized;
     private SimulatedAdvancement parent;
 
     AdvancementHolder datagenResult;
@@ -53,6 +55,7 @@ public class SimulatedAdvancement {
         this.lang = "advancement." + modid + ".";
 
         final Builder t = new Builder();
+        this.configuration = t;
         b.apply(t);
 
         if(!t.externalTrigger) {
@@ -60,9 +63,6 @@ public class SimulatedAdvancement {
             this.builder.addCriterion("0", this.builtinTrigger.createCriterion(this.builtinTrigger.instance()));
         }
 
-        this.builder.display(net.minecraft.world.item.ItemStackTemplate.fromNonEmptyStack(t.icon), Component.translatable(this.titleKey()),
-                Component.translatable(this.descriptionKey()).withStyle(s -> s.withColor(SimColors.ADVANCABLE_GOLD)),
-                id.equals("root") ? this.background : null, t.type.advancementType, t.type.toast, t.type.announce, t.type.hide);
 
         if(t.type == TaskType.SECRET)
             this.description += SECRET_SUFFIX;
@@ -122,6 +122,16 @@ public class SimulatedAdvancement {
     }
 
     public void save(final Consumer<AdvancementHolder> t) {
+        if (!displayInitialized) {
+            final Builder settings = this.configuration;
+            for (Runnable criterion : settings.deferredCriteria) criterion.run();
+        this.builder.display(net.minecraft.world.item.ItemStackTemplate.fromNonEmptyStack(settings.icon.get()), Component.translatable(this.titleKey()),
+                Component.translatable(this.descriptionKey()).withStyle(s -> s.withColor(SimColors.ADVANCABLE_GOLD)),
+                id.equals("root") ? this.background : null, settings.type.advancementType, settings.type.toast, settings.type.announce, settings.type.hide);
+
+            displayInitialized = true;
+        }
+
         if (this.parent != null)
             this.builder.parent(this.parent.datagenResult);
 
@@ -168,7 +178,8 @@ public class SimulatedAdvancement {
         private TaskType type = TaskType.NORMAL;
         private boolean externalTrigger;
         private int keyIndex;
-        private ItemStack icon;
+        private java.util.function.Supplier<ItemStack> icon;
+        private final java.util.List<Runnable> deferredCriteria = new java.util.ArrayList<>();
 
         public Builder special(final TaskType type) {
             this.type = type;
@@ -181,15 +192,15 @@ public class SimulatedAdvancement {
         }
 
         public Builder icon(final ItemProviderEntry<?, ?> item) {
-            return this.icon(item.asStack());
+            this.icon = item::asStack; return this;
         }
 
         public Builder icon(final ItemLike item) {
-            return this.icon(new ItemStack(item));
+            this.icon = () -> new ItemStack(item); return this;
         }
 
         public Builder icon(final ItemStack stack) {
-            this.icon = stack;
+            this.icon = stack::copy;
             return this;
         }
 
@@ -208,28 +219,31 @@ public class SimulatedAdvancement {
         }
 
         public Builder whenIconCollected() {
-            return this.externalTrigger(InventoryChangeTrigger.TriggerInstance.hasItems(this.icon.getItem()));
+            return this.defer(() -> InventoryChangeTrigger.TriggerInstance.hasItems(this.icon.get().getItem()));
         }
 
         public Builder whenIconPlaced() {
-            if(this.icon.getItem() instanceof final BlockItem blockItem) {
-                return this.externalTrigger(ItemUsedOnLocationTrigger.TriggerInstance.placedBlock(blockItem.getBlock()));
-            }
-            return this.whenIconCollected();
+            return this.defer(() -> {
+                if (this.icon.get().getItem() instanceof BlockItem blockItem)
+                    return ItemUsedOnLocationTrigger.TriggerInstance.placedBlock(blockItem.getBlock());
+                return InventoryChangeTrigger.TriggerInstance.hasItems(this.icon.get().getItem());
+            });
         }
-
         public Builder whenItemCollected(final ItemProviderEntry<?, ?> item) {
-            return this.whenItemCollected(item.asStack()
-                    .getItem());
+            return this.defer(() -> InventoryChangeTrigger.TriggerInstance.hasItems(item.get().asItem()));
         }
-
-        public Builder whenItemCollected(final ItemLike itemProvider) {
-            return this.externalTrigger(InventoryChangeTrigger.TriggerInstance.hasItems(itemProvider));
+        public Builder whenItemCollected(final ItemLike item) {
+            return this.defer(() -> InventoryChangeTrigger.TriggerInstance.hasItems(item));
         }
-
         public Builder whenItemCollected(final TagKey<Item> tag) {
-            return this.externalTrigger(InventoryChangeTrigger.TriggerInstance
-                    .hasItems(ItemPredicate.Builder.item().of(net.minecraft.core.registries.BuiltInRegistries.ITEM, tag).build()));
+            return this.defer(() -> InventoryChangeTrigger.TriggerInstance.hasItems(
+                    ItemPredicate.Builder.item().of(net.minecraft.core.registries.BuiltInRegistries.ITEM, tag).build()));
+        }
+        private Builder defer(java.util.function.Supplier<Criterion<? extends CriterionTriggerInstance>> criterion) {
+            final String key = String.valueOf(this.keyIndex++);
+            this.externalTrigger = true;
+            deferredCriteria.add(() -> SimulatedAdvancement.this.builder.addCriterion(key, criterion.get()));
+            return this;
         }
 
         public  Builder awardedForFree() {

@@ -20,12 +20,19 @@ import static org.lwjgl.opengl.GL11C.glEnable;
 import static org.lwjgl.opengl.GL30C.GL_RASTERIZER_DISCARD;
 
 public final class AeroRenderTypes {
+    // Native BLOCK omits normals; the material's vertex shader still needs face normals for moving lighting.
+    public static final VertexFormat LEVITITE_FORMAT = VertexFormat.builder()
+            .add("Position", com.mojang.blaze3d.vertex.VertexFormatElement.POSITION)
+            .add("Color", com.mojang.blaze3d.vertex.VertexFormatElement.COLOR)
+            .add("UV0", com.mojang.blaze3d.vertex.VertexFormatElement.UV0)
+            .add("UV2", com.mojang.blaze3d.vertex.VertexFormatElement.UV2)
+            .add("Normal", com.mojang.blaze3d.vertex.VertexFormatElement.NORMAL).padding(1).build();
     private static final VeilRenderState.EmptyTextureStateShard BLOCK_SHEET = new VeilRenderState.TextureStateShard(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS, false, true);
 
     public static final Identifier LEVITITE_SHADER = Aeronautics.path("levitite/levitite");
     private static final ShaderStateShard LEVITITE_SHADER_SHARD = VeilRenderBridge.shaderState(LEVITITE_SHADER);
     private static final VeilRenderState LEVITITE_VISIBILITY = new VeilRenderState("levitite_visibility", () -> {
-        if (!LevititeShaderManager.isEnabled()) {
+        if (!dev.eriksonn.aeronautics.port.LevititeDrawContext.prepare(false)) {
             GlStateManager._colorMask(0);
             GlStateManager._depthMask(false);
         }
@@ -34,9 +41,17 @@ public final class AeroRenderTypes {
         GlStateManager._depthMask(true);
     }) { @Override public boolean immediate() { return true; } };
 
+    private static final VeilRenderState GHOST_VISIBILITY = new VeilRenderState("levitite_ghost_visibility", () -> {
+        if (!dev.eriksonn.aeronautics.port.LevititeDrawContext.prepare(true)) {
+            GlStateManager._colorMask(0); GlStateManager._depthMask(false);
+        }
+    }, () -> { GlStateManager._colorMask(15); GlStateManager._depthMask(true); }) {
+        @Override public boolean immediate() { return true; }
+    };
+
     private static final RenderType LEVITITE = VeilRenderType.create(
             Aeronautics.MOD_ID + ":levitite",
-            DefaultVertexFormat.BLOCK,
+            LEVITITE_FORMAT,
             VertexFormat.Mode.QUADS,
             TRANSIENT_BUFFER_SIZE,
             false,
@@ -56,7 +71,7 @@ public final class AeroRenderTypes {
 
     private static final RenderType LEVITITE_GHOSTS = VeilRenderType.create(
             Aeronautics.MOD_ID + ":levitite_ghosts",
-            DefaultVertexFormat.BLOCK,
+            LEVITITE_FORMAT,
             VertexFormat.Mode.QUADS,
             TRANSIENT_BUFFER_SIZE,
             false,
@@ -66,10 +81,12 @@ public final class AeroRenderTypes {
                                     .setShaderState(LEVITITE_SHADER_SHARD)
                                     .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
                                     .setCullState(NO_CULL)
+                                    .setDepthTestState(NO_DEPTH_TEST)
+                                    .setWriteMaskState(COLOR_WRITE)
                                     .setTextureState(BLOCK_SHEET)
                                     .setLightmapState(LIGHTMAP)
                     )
-                    .addLayer(LEVITITE_VISIBILITY)
+                    .addLayer(GHOST_VISIBILITY)
                     .addLayer(VeilRenderBridge.patchState(4))
                     .create(false)
     );

@@ -51,7 +51,7 @@ public class ThrottleLeverBlock extends FaceAttachedHorizontalDirectionalBlock i
                 (double) pos.getY() + 0.5D + 0.1D * (double) direction.getStepY() + 0.2D * (double) direction1.getStepY();
         final double d2 =
                 (double) pos.getZ() + 0.5D + 0.1D * (double) direction.getStepZ() + 0.2D * (double) direction1.getStepZ();
-        level.addParticle(new DustParticleOptions(new Vector3f(1.0F, 0.0F, 0.0F), alpha), d0, d1, d2, 0.0D, 0.0D,
+        level.addParticle(new DustParticleOptions(0xFF0000, alpha), d0, d1, d2, 0.0D, 0.0D,
                 0.0D);
     }
 
@@ -130,16 +130,7 @@ public class ThrottleLeverBlock extends FaceAttachedHorizontalDirectionalBlock i
         });
     }
 
-    @Override
-    public void onRemove(final BlockState state, final Level level, final BlockPos pos, final BlockState newState, final boolean isMoving) {
-        if (isMoving || state.getBlock() == newState.getBlock())
-            return;
-        this.withBlockEntityDo(level, pos, be -> {
-            if (be.state != 0)
-                updateNeighbors(state, level, pos);
-            level.removeBlockEntity(pos);
-        });
-    }
+
 
     @SuppressWarnings("deprecation")
     @Override
@@ -173,5 +164,10 @@ public class ThrottleLeverBlock extends FaceAttachedHorizontalDirectionalBlock i
     @Override
     protected boolean isPathfindable(final BlockState blockState, final PathComputationType pathComputationType) {
         return false;
+    }
+    @Override
+    protected void affectNeighborsAfterRemoval(BlockState state, net.minecraft.server.level.ServerLevel level, BlockPos pos, boolean movedByPiston) {
+        if (!movedByPiston) updateNeighbors(state, level, pos);
+        super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
     }
 }

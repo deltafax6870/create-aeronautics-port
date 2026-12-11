@@ -2,27 +2,17 @@ package dev.simulated_team.simulated.mixin.handle;
 
 import dev.simulated_team.simulated.content.blocks.handle.PlayerHoldingHandleRenderer;
 import net.minecraft.client.model.HumanoidModel;
-import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.player.AbstractClientPlayer;
-import net.minecraft.world.entity.LivingEntity;
-import org.spongepowered.asm.mixin.Final;
+import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.*;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+/** Apply only the handle state captured during entity extraction; no live entity is retained. */
 @Mixin(HumanoidModel.class)
-public class HumanoidModelMixin<T extends LivingEntity> {
-    @Shadow
-    @Final
-    public ModelPart body;
-
-    @Inject(method = "setupAnim*", at = @At("RETURN"))
-    private void simulated$afterSetupAnim(final T pEntity, final float pLimbSwing, final float pLimbSwingAmount, final float pAgeInTicks, final float pNetHeadYaw, final float pHeadPitch, final CallbackInfo callbackInfo) {
-        if (!(pEntity instanceof final AbstractClientPlayer player))
-            return;
-
-        PlayerHoldingHandleRenderer.afterSetupAnim(player, (HumanoidModel<?>) (Object) this);
+public class HumanoidModelMixin {
+    @Inject(method="setupAnim(Lnet/minecraft/client/renderer/entity/state/HumanoidRenderState;)V",at=@At("RETURN"))
+    private void simulated$handlePose(HumanoidRenderState state,CallbackInfo ci) {
+        if(state.getRenderDataOrDefault(PlayerHoldingHandleRenderer.HOLDING_HANDLE,false))
+            PlayerHoldingHandleRenderer.applyHangingPose((HumanoidModel<?>)(Object)this);
     }
 }

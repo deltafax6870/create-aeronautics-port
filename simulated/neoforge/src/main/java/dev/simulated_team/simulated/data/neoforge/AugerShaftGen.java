@@ -1,15 +1,15 @@
 package dev.simulated_team.simulated.data.neoforge;
 
-import com.tterrag.registrate.providers.DataGenContext;
-import com.tterrag.registrate.providers.RegistrateBlockstateProvider;
+import dev.simulated_team.simulated.port.data.NativeData.Context;
+import dev.simulated_team.simulated.port.data.NativeData.Provider;
 import com.tterrag.registrate.util.nullness.NonNullBiConsumer;
 import dev.simulated_team.simulated.Simulated;
 import dev.simulated_team.simulated.content.blocks.auger_shaft.AugerShaftBlock;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
-import net.neoforged.neoforge.client.model.generators.ConfiguredModel;
-import net.neoforged.neoforge.client.model.generators.ModelFile;
-import net.neoforged.neoforge.client.model.generators.MultiPartBlockStateBuilder;
+import dev.simulated_team.simulated.port.data.NativeData.ConfiguredModel;
+import dev.simulated_team.simulated.port.data.NativeData.ModelFile;
+import dev.simulated_team.simulated.port.data.NativeData.Multipart;
 
 import static net.minecraft.core.Direction.UP;
 
@@ -21,14 +21,14 @@ public class AugerShaftGen {
         return builder;
     }
 
-    public static <P extends AugerShaftBlock> NonNullBiConsumer<DataGenContext<Block, P>, RegistrateBlockstateProvider> generate(
+    public static <P extends Block> NonNullBiConsumer<Context<Block, P>, Provider> generate(
             final String name, final boolean cog) {
         return (c, p) -> {
 
             final ModelFile axis_y = cog ? sub(p, name, "cog_axis_y") : sub(p, name, "axis_y");
             final ModelFile connection_top = sub(p, name, "connection_top");
 
-            final MultiPartBlockStateBuilder builder = p.getMultipartBuilder(c.get());
+            final Multipart builder = p.getMultipartBuilder(c.get());
 
             //rotate main body
             for (final Direction.Axis dir : Direction.Axis.values()) {
@@ -79,7 +79,7 @@ public class AugerShaftGen {
         };
     }
 
-    private static ModelFile sub(final RegistrateBlockstateProvider p, final String name, final String suffix) {
+    private static ModelFile sub(final Provider p, final String name, final String suffix) {
         return p.models().getExistingFile(Simulated.path("block/auger_shaft/" + suffix));
     }
 }

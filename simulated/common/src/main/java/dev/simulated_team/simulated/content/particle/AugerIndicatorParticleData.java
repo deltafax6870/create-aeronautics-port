@@ -81,7 +81,6 @@ public class AugerIndicatorParticleData implements ParticleOptions, ICustomParti
     }
 
     @Override
-    @OnlyIn(Dist.CLIENT)
     public net.minecraft.client.particle.ParticleResources.SpriteParticleRegistration<AugerIndicatorParticleData> getMetaFactory() {
         return AugerIndicatorParticle.Factory::new;
     }

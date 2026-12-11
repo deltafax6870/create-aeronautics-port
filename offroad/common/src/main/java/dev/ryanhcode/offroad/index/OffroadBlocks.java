@@ -3,7 +3,7 @@ package dev.ryanhcode.offroad.index;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllTags;
 import com.simibubi.create.content.contraptions.actors.roller.RollerBlockItem;
-import com.simibubi.create.foundation.data.BlockStateGen;
+import dev.simulated_team.simulated.port.data.NativeBlockStateGen;
 import com.simibubi.create.foundation.data.SharedProperties;
 import com.simibubi.create.foundation.data.recipe.CommonMetal;
 import com.tterrag.registrate.providers.RegistrateRecipeProvider;
@@ -47,17 +47,17 @@ public class OffroadBlocks {
                             .isRedstoneConductor((state, level, pos) -> false))
                     .transform(pickaxeOnly())
                     .transform(OffroadStress.setImpact(8))
-                    .addLayer(() -> net.minecraft.client.renderer.rendertype.RenderTypes::cutoutMovingBlock)
-                    .blockstate(BlockStateGen.directionalAxisBlockProvider())
-                    .recipe((c, p) -> ShapedRecipeBuilder.shaped(RecipeCategory.MISC, c.get(), 1)
+                    .onRegister(dev.simulated_team.simulated.port.SimBlockLayers.cutout())
+                    .onRegister(dev.simulated_team.simulated.port.data.NativeData.blockGenerator(NativeBlockStateGen.directionalAxisBlockProvider()))
+                    .onRegister(dev.simulated_team.simulated.port.data.NativeData.recipeGenerator((c, p) -> ShapedRecipeBuilder.shaped(net.minecraft.core.registries.BuiltInRegistries.ITEM, RecipeCategory.MISC, c.get(), 1)
                             .pattern("S")
                             .pattern("G")
                             .pattern("I")
                             .define('S', ItemTags.WOODEN_SLABS)
                             .define('G', AllBlocks.GEARBOX)
                             .define('I', AllBlocks.INDUSTRIAL_IRON_BLOCK)
-                            .unlockedBy("has_ingredient", RegistrateRecipeProvider.has(AllBlocks.INDUSTRIAL_IRON_BLOCK))
-                            .save(p))
+                            .unlockedBy("has_ingredient", dev.simulated_team.simulated.port.data.NativeRecipes.has(AllBlocks.INDUSTRIAL_IRON_BLOCK))
+                            .save(p)))
                     .item()
                     .transform(customItemModel())
                     .register();
@@ -72,17 +72,17 @@ public class OffroadBlocks {
                     .transform(pickaxeOnly())
                     .onRegister(movementBehaviour(new RockCuttingWheelActor()))
                     .properties(BlockBehaviour.Properties::noOcclusion)
-                    .addLayer(() -> net.minecraft.client.renderer.rendertype.RenderTypes::cutoutMovingBlock)
-                    .blockstate(SimBlockStateGen::directionalAxisBlock)
-                    .recipe((c, p) -> ShapedRecipeBuilder.shaped(RecipeCategory.MISC, c.get(), 1)
+                    .onRegister(dev.simulated_team.simulated.port.SimBlockLayers.cutout())
+                    .onRegister(dev.simulated_team.simulated.port.data.NativeData.blockGenerator(SimBlockStateGen::directionalAxisBlock))
+                    .onRegister(dev.simulated_team.simulated.port.data.NativeData.recipeGenerator((c, p) -> ShapedRecipeBuilder.shaped(net.minecraft.core.registries.BuiltInRegistries.ITEM, RecipeCategory.MISC, c.get(), 1)
                             .pattern("C")
                             .pattern("G")
                             .pattern("S")
                             .define('C', AllBlocks.CRUSHING_WHEEL)
                             .define('G', AllBlocks.INDUSTRIAL_IRON_BLOCK)
                             .define('S', CommonMetal.IRON.plates)
-                            .unlockedBy("has_ingredient", RegistrateRecipeProvider.has(AllBlocks.INDUSTRIAL_IRON_BLOCK))
-                            .save(p))
+                            .unlockedBy("has_ingredient", dev.simulated_team.simulated.port.data.NativeRecipes.has(AllBlocks.INDUSTRIAL_IRON_BLOCK))
+                            .save(p)))
                     .item()
                     .properties(x -> x.component(OffroadDataComponents.TIRE, TireLike.ROCKCUTTING_WHEEL))
                     .transform(customItemModel())
@@ -96,21 +96,21 @@ public class OffroadBlocks {
                             .noOcclusion()
                             .isRedstoneConductor((state, level, pos) -> false))
                     .transform(axeOrPickaxe())
-                    .addLayer(() -> net.minecraft.client.renderer.rendertype.RenderTypes::cutoutMovingBlock)
+                    .onRegister(dev.simulated_team.simulated.port.SimBlockLayers.cutout())
                     .tag(AllTags.AllBlockTags.SAFE_NBT.tag)
-                    .blockstate(BlockStateGen.horizontalBlockProvider(true))
+                    .onRegister(dev.simulated_team.simulated.port.data.NativeData.blockGenerator(NativeBlockStateGen.horizontalBlockProvider(true)))
                     .transform(OffroadStress.setImpact(16.0))
                     .item(RollerBlockItem::new)
                     .transform(customItemModel())
-                    .recipe((c, p) -> ShapedRecipeBuilder.shaped(RecipeCategory.MISC, c.get(), 1)
+                    .onRegister(dev.simulated_team.simulated.port.data.NativeData.recipeGenerator((c, p) -> ShapedRecipeBuilder.shaped(net.minecraft.core.registries.BuiltInRegistries.ITEM, RecipeCategory.MISC, c.get(), 1)
                             .pattern("C")
                             .pattern("S")
                             .pattern("P")
                             .define('C', AllBlocks.ANDESITE_CASING)
                             .define('S', SimItems.SPRING)
                             .define('P', CommonMetal.IRON.plates)
-                            .unlockedBy("has_ingredient", RegistrateRecipeProvider.has(AllBlocks.ANDESITE_CASING))
-                            .save(p))
+                            .unlockedBy("has_ingredient", dev.simulated_team.simulated.port.data.NativeRecipes.has(AllBlocks.ANDESITE_CASING))
+                            .save(p)))
                     .register();
 
     public static void init() {

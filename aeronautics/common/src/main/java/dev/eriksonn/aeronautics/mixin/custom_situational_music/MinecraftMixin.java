@@ -20,14 +20,10 @@ public class MinecraftMixin {
 
 	@Shadow @Nullable public ClientLevel level;
 
-	@WrapOperation(method = "getSituationalMusic", at = @At(value = "FIELD", target = "Lnet/minecraft/sounds/Musics;GAME:Lnet/minecraft/sounds/Music;", opcode = 178))
-	private Music aeronautics$getSituationalMusic(Operation<Music> original) {
-		Music music = original.call();
-		Music customMusic = CustomSituationalMusic.getSituationalMusic(this.level, this.player);
-
-		if(customMusic != null) {
-			music = customMusic;
-		}
-		return music;
-	}
+	@WrapOperation(method = "getSituationalMusic", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/attribute/BackgroundMusic;select(ZZ)Ljava/util/Optional;"))
+    private java.util.Optional<Music> aeronautics$selectMusic(net.minecraft.world.attribute.BackgroundMusic background,
+            boolean creative,boolean underwater,Operation<java.util.Optional<Music>> original) {
+        Music custom=this.level == null || this.player == null ? null : CustomSituationalMusic.getSituationalMusic(this.level,this.player);
+        return custom == null ? original.call(background,creative,underwater) : java.util.Optional.of(custom);
+    }
 }

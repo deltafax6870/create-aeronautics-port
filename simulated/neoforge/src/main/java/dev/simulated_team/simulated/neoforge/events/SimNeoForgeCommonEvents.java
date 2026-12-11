@@ -7,7 +7,6 @@ import dev.simulated_team.simulated.content.end_sea.EndSeaPhysicsData;
 import dev.simulated_team.simulated.data.advancements.SimAdvancementTriggers;
 import dev.simulated_team.simulated.data.advancements.SimAdvancements;
 import dev.simulated_team.simulated.data.neoforge.SimProcessingRecipeGen;
-import dev.simulated_team.simulated.events.SimulatedCommonClientEvents;
 import dev.simulated_team.simulated.events.SimulatedCommonEvents;
 import dev.simulated_team.simulated.index.SimArmInteractions;
 import dev.simulated_team.simulated.index.SimSoundEvents;
@@ -41,7 +40,6 @@ import net.neoforged.fml.event.config.ModConfigEvent;
 import net.neoforged.fml.event.lifecycle.FMLLoadCompleteEvent;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
-import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
 import net.neoforged.neoforge.event.AddServerReloadListenersEvent;
 import net.neoforged.neoforge.event.ModifyDefaultComponentsEvent;
@@ -105,28 +103,9 @@ public class SimNeoForgeCommonEvents {
 		event.addListener(EndSeaPhysicsData.ReloadListener.ID, EndSeaPhysicsData.ReloadListener.INSTANCE);
 	}
 
-	@SubscribeEvent
-	public static void keyInput(final InputEvent.InteractionKeyMappingTriggered event) {
-		if (event.isUseItem()) {
-			if (SimulatedCommonClientEvents.useItemMappingTriggered()) {
-				event.setCanceled(true);
-				event.setSwingHand(false);
-			}
-		}
-	}
 
-	@SubscribeEvent
-	public static void useItemOnBlock(final UseItemOnBlockEvent event) {
-		if (event.getLevel().isClientSide()) {
-			if (event.getPlayer() != null && event.getUsePhase() == UseItemOnBlockEvent.UsePhase.ITEM_AFTER_BLOCK) {
-				if (SimulatedCommonClientEvents.useItemOnBlockEvent(event.getLevel(), event.getPlayer(), event.getItemStack(), event.getHand())) {
-					event.cancelWithResult(InteractionResult.CONSUME);
-				}
-			}
 
-			useItemOnBlockClient(event);
-		}
-	}
+
 
 	@SubscribeEvent
 	public static void rightClickBlock(final PlayerInteractEvent.RightClickBlock event) {
@@ -137,20 +116,10 @@ public class SimNeoForgeCommonEvents {
 		}
 	}
 
-	@SubscribeEvent
-	public static void onLivingEntityUseItem(final PlayerInteractEvent.RightClickItem event) {
-		final LivingEntity entity = event.getEntity();
-		if (entity instanceof final Player player && player.isLocalPlayer()) {
-			SimulatedCommonClientEvents.useItemOnAirEvent(entity.level(), player, event.getItemStack(), event.getHand());
-		}
-	}
 
 
-	private static void useItemOnBlockClient(final UseItemOnBlockEvent event) {
-		if (event.getPlayer().isLocalPlayer() && HoldInteractionManager.isActive()) {
-			event.setCanceled(true);
-		}
-	}
+
+
 
 	@EventBusSubscriber(modid = Simulated.MOD_ID)
 	public static class ModBusEvents {
@@ -171,25 +140,27 @@ public class SimNeoForgeCommonEvents {
 		}
 
 		@SubscribeEvent(priority = EventPriority.HIGHEST)
-		public static void gatherDataHighPriority(final GatherDataEvent event) {
+		public static void gatherDataHighPriority(final GatherDataEvent.Server event) {
 			if (event.getModContainer().getModId().equals(Simulated.MOD_ID))
 				SimTags.addGenerators();
 		}
 
 		@SubscribeEvent
-		public static void gatherData(final GatherDataEvent event) {
+		public static void gatherData(final GatherDataEvent.Server event) {
 			final DataGenerator generator = event.getGenerator();
 
 			final PackOutput output = generator.getPackOutput();
 			final CompletableFuture<HolderLookup.Provider> lookupProvider = event.getLookupProvider();
 
-			if (event instanceof GatherDataEvent.Client) {
-				event.addProvider(SimSoundEvents.REGISTRY.getProvider(output));
-			}
 
 			generator.addProvider(true, new SimAdvancements(output, lookupProvider));
 			generator.addProvider(true, SimProcessingRecipeGen.registerAll(output, lookupProvider));
 		}
+
+		@SubscribeEvent
+        public static void gatherClientData(GatherDataEvent.Client event) {
+            event.addProvider(SimSoundEvents.REGISTRY.getProvider(event.getGenerator().getPackOutput()));
+        }
 
 		@SubscribeEvent
 		public static void registerCapabilities(final RegisterCapabilitiesEvent event) {

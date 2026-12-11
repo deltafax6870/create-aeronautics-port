@@ -21,7 +21,7 @@ import java.util.concurrent.atomic.AtomicReference;
 
 public interface RopeHolderBlock <T extends SmartBlockEntity> extends BlockSubLevelAssemblyListener, IBE<T> {
     static <T extends SmartBlockEntity> InteractionResult shearRope(final RopeHolderBlock<T> block, final Level level, final BlockPos pos, final ServerPlayer player) {
-        return block.onBlockEntityUseItemOn(level, pos, be -> {
+        return block.onBlockEntityUse(level, pos, be -> {
             final RopeStrandHolderBehavior ropeHolder = block.getHolder(be);
 
             final ServerRopeStrand strand = ropeHolder.getAttachedStrand();

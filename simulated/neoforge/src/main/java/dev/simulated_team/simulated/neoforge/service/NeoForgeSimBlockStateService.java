@@ -1,7 +1,7 @@
 package dev.simulated_team.simulated.neoforge.service;
 
-import com.tterrag.registrate.providers.DataGenContext;
-import com.tterrag.registrate.providers.RegistrateBlockstateProvider;
+import dev.simulated_team.simulated.port.data.NativeData.Context;
+import dev.simulated_team.simulated.port.data.NativeData.Provider;
 import com.tterrag.registrate.util.nullness.NonNullBiConsumer;
 import dev.simulated_team.simulated.content.blocks.auger_shaft.AugerShaftBlock;
 import dev.simulated_team.simulated.content.blocks.util.AbstractDirectionalAxisBlock;
@@ -11,8 +11,8 @@ import dev.simulated_team.simulated.service.SimBlockStateService;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.client.model.generators.ConfiguredModel;
-import net.neoforged.neoforge.client.model.generators.ModelFile;
+import dev.simulated_team.simulated.port.data.NativeData.ConfiguredModel;
+import dev.simulated_team.simulated.port.data.NativeData.ModelFile;
 
 import java.util.function.BiFunction;
 import java.util.function.Function;
@@ -20,7 +20,7 @@ import java.util.function.Function;
 public class NeoForgeSimBlockStateService implements SimBlockStateService {
 
     @Override
-    public <T extends Block> void genericModelBuilder(final DataGenContext<Block, T> ctx, final RegistrateBlockstateProvider prov, final Function<BlockState, SimBlockStateGen.XYHolder> xyGetter, final Function<BlockState, Object> modelGetter) {
+    public <T extends Block> void genericModelBuilder(final Context<Block, T> ctx, final Provider prov, final Function<BlockState, SimBlockStateGen.XYHolder> xyGetter, final Function<BlockState, Object> modelGetter) {
         prov.getVariantBuilder(ctx.getEntry())
                 .forAllStates(state -> {
                     if (modelGetter.apply(state) instanceof final ModelFile model) {
@@ -37,12 +37,12 @@ public class NeoForgeSimBlockStateService implements SimBlockStateService {
     }
 
     @Override
-    public <P extends AugerShaftBlock> NonNullBiConsumer<DataGenContext<Block, P>, RegistrateBlockstateProvider> augerShaftGenerate(final String name, final boolean cog) {
+    public <P extends Block> NonNullBiConsumer<Context<Block, P>, Provider> augerShaftGenerate(final String name, final boolean cog) {
         return AugerShaftGen.generate(name, cog);
     }
 
     @Override
-    public <T extends AbstractDirectionalAxisBlock> void directionalAxisBlock(final DataGenContext<Block, T> ctx, final RegistrateBlockstateProvider prov,
+    public <T extends Block> void directionalAxisBlock(final Context<Block, T> ctx, final Provider prov,
                                                                               final BiFunction<BlockState, Boolean, Object> modelFunc) {
         prov.getVariantBuilder(ctx.getEntry())
                 .forAllStates(state -> {

@@ -171,7 +171,7 @@ public abstract class KineticBlockEntityMixin extends SmartBlockEntity implement
                 if (clientPacket) {
                     extraKinetics.readClient(extraKineticsTag, registries);
                 } else {
-                    extraKinetics.loadCustomOnly(extraKineticsTag, registries);
+                    extraKinetics.loadCustomOnly(net.minecraft.world.level.storage.TagValueInput.create(net.minecraft.util.ProblemReporter.DISCARDING, registries, extraKineticsTag));
                 }
             }
         }

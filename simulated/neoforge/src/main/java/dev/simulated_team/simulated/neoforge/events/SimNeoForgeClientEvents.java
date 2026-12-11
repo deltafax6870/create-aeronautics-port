@@ -8,6 +8,10 @@ import dev.simulated_team.simulated.index.SimItems;
 import dev.simulated_team.simulated.index.SimKeys;
 import dev.simulated_team.simulated.neoforge.service.SimpleResourceManagerRegistryService;
 import net.minecraft.client.Minecraft;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.neoforged.neoforge.event.entity.player.UseItemOnBlockEvent;
+import dev.simulated_team.simulated.util.hold_interaction.HoldInteractionManager;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
 import net.minecraft.world.InteractionResult;
 import net.neoforged.api.distmarker.Dist;
@@ -21,6 +25,43 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 @EventBusSubscriber(modid = Simulated.MOD_ID, value = Dist.CLIENT)
 public class SimNeoForgeClientEvents {
+
+	@SubscribeEvent
+	public static void keyInput(final InputEvent.InteractionKeyMappingTriggered event) {
+		if (event.isUseItem()) {
+			if (SimulatedCommonClientEvents.useItemMappingTriggered()) {
+				event.setCanceled(true);
+				event.setSwingHand(false);
+			}
+		}
+	}
+
+	@SubscribeEvent
+	public static void useItemOnBlock(final UseItemOnBlockEvent event) {
+		if (event.getLevel().isClientSide()) {
+			if (event.getPlayer() != null && event.getUsePhase() == UseItemOnBlockEvent.UsePhase.ITEM_AFTER_BLOCK) {
+				if (SimulatedCommonClientEvents.useItemOnBlockEvent(event.getLevel(), event.getPlayer(), event.getItemStack(), event.getHand())) {
+					event.cancelWithResult(InteractionResult.CONSUME);
+				}
+			}
+
+			useItemOnBlockClient(event);
+		}
+	}
+
+	@SubscribeEvent
+	public static void onLivingEntityUseItem(final PlayerInteractEvent.RightClickItem event) {
+		final LivingEntity entity = event.getEntity();
+		if (entity instanceof final Player player && player.isLocalPlayer()) {
+			SimulatedCommonClientEvents.useItemOnAirEvent(entity.level(), player, event.getItemStack(), event.getHand());
+		}
+	}
+
+	private static void useItemOnBlockClient(final UseItemOnBlockEvent event) {
+		if (event.getPlayer().isLocalPlayer() && HoldInteractionManager.isActive()) {
+			event.setCanceled(true);
+		}
+	}
 
 	@SubscribeEvent
 	public static void preClientTick(final ClientTickEvent.Pre event) {
@@ -77,6 +118,20 @@ public class SimNeoForgeClientEvents {
 	@EventBusSubscriber(modid = Simulated.MOD_ID, value = Dist.CLIENT)
 	public static class ModBusEvents {
         @SubscribeEvent
+        public static void registerHandleState(net.neoforged.neoforge.client.renderstate.RegisterRenderStateModifiersEvent event) {
+            event.registerAvatarEntityModifier(new net.neoforged.neoforge.client.renderstate.AvatarRenderStateModifier() {
+                @Override
+                public <T extends net.minecraft.world.entity.Avatar & net.minecraft.client.entity.ClientAvatarEntity> void accept(
+                        T avatar, net.minecraft.client.renderer.entity.state.AvatarRenderState state) {
+                    boolean holding = !Minecraft.getInstance().isPaused()
+                            && dev.simulated_team.simulated.content.blocks.handle.PlayerHoldingHandleRenderer.isHolding(avatar.getUUID());
+                    state.setRenderData(dev.simulated_team.simulated.content.blocks.handle.PlayerHoldingHandleRenderer.HOLDING_HANDLE,
+                            holding ? Boolean.TRUE : null);
+                }
+            });
+        }
+
+        @SubscribeEvent
         public static void registerAnimatedItems(RegisterItemModelsEvent event) {
             event.register(Simulated.path("animated_item"), dev.simulated_team.simulated.port.SimAnimatedItemModel.Unbaked.MAP_CODEC);
         }
@@ -89,6 +144,7 @@ public class SimNeoForgeClientEvents {
 
 		@SubscribeEvent
 		public static void registerKeyMappings(final RegisterKeyMappingsEvent event) {
+			event.registerCategory(SimKeys.CATEGORY);
 			SimKeys.registerTo(event::register);
 		}
 

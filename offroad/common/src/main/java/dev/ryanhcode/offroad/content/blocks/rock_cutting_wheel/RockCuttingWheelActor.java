@@ -157,27 +157,9 @@ public class RockCuttingWheelActor implements MovementBehaviour {
         return true;
     }
 
-    @Override
-    public void renderInContraption(final MovementContext context, final VirtualRenderWorld renderWorld, final ContraptionMatrices matrices, final MultiBufferSource buffer) {
-        if (renderWorld.supportsVisualization()) {
-            return;
-        }
 
-        if (context.temporaryData == null) {
-            context.temporaryData = LerpedFloat.angular();
-        }
 
-        RockCuttingWheelRenderer.renderInContraption(context, renderWorld, matrices, buffer);
-    }
 
-    @Override
-    public @Nullable ActorVisual createVisual(final VisualizationContext visualizationContext, final VirtualRenderWorld simulationWorld, final MovementContext context) {
-        if (context.temporaryData == null) {
-            context.temporaryData = LerpedFloat.angular();
-        }
-
-        return new RockCuttingWheelActorVisual(visualizationContext, simulationWorld, context);
-    }
 
     @Override
     public boolean isActive(final MovementContext context) {

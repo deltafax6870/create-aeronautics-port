@@ -9,7 +9,6 @@ import dev.eriksonn.aeronautics.index.client.AeroRenderTypes;
 import dev.eriksonn.aeronautics.neoforge.events.AeroNeoForgeClientEvents;
 import foundry.veil.forge.event.ForgeVeilRegisterBlockLayersEvent;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
-import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
@@ -26,8 +25,8 @@ import java.util.stream.Collectors;
 @Mod(value = Aeronautics.MOD_ID, dist = Dist.CLIENT)
 public class AeronauticsNeoForgeClient {
 	public AeronauticsNeoForgeClient(final IEventBus modBus, final ModContainer container) {
-		NeoForge.EVENT_BUS.register(AeroNeoForgeClientEvents.class);
-		modBus.register(AeroNeoForgeClientEvents.ModBusEvents.class);
+
+
 		container.registerExtensionPoint(IConfigScreenFactory.class, ((c, l) -> new ConfigurationScreen(c, l)));
 
 		modBus.<ForgeVeilRegisterBlockLayersEvent>addListener(event -> event.registerBlockLayer(AeroRenderTypes.levitite()));

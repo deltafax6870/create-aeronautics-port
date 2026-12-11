@@ -21,6 +21,8 @@ public final class PortBlockEntityRenderers {
     private PortBlockEntityRenderers() {}
     @SubscribeEvent
     public static void register(final EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(dev.eriksonn.aeronautics.index.AeroEntityTypes.PROPELLER_CONTROLLED_CONTRAPTION.get(), com.simibubi.create.content.contraptions.render.ContraptionEntityRenderer::new);
+        event.registerEntityRenderer(dev.eriksonn.aeronautics.index.AeroEntityTypes.GUST.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
         event.registerBlockEntityRenderer(AeroBlockEntityTypes.STEAM_VENT.get(), SteamVentRenderer::new);
         event.registerBlockEntityRenderer(AeroBlockEntityTypes.HOT_AIR_BURNER.get(), HotAirBurnerRenderer::new);
         event.registerBlockEntityRenderer(AeroBlockEntityTypes.PROPELLER_BEARING.get(), PropellerBearingRenderer::new);

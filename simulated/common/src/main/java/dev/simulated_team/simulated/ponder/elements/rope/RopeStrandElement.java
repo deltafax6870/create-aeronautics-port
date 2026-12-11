@@ -75,11 +75,10 @@ public class RopeStrandElement extends AnimatedSceneElementBase implements Anima
     }
 
     @Override
-    protected void renderLast(final PonderLevel world, final MultiBufferSource buffer, final GuiGraphicsExtractor graphics, final float fade, final float pt) {
+    protected void renderLast(final PonderLevel world, final MultiBufferSource buffer, final net.minecraft.client.renderer.SubmitNodeCollector collector, final net.minecraft.client.Camera camera, final net.minecraft.client.renderer.state.level.CameraRenderState cameraState, final PoseStack ps, final float fade, final float pt) {
         final SimBuffer middle = dev.simulated_team.simulated.port.SimPartials.partialFacing(SimPartialModels.ROPE, AllBlocks.ROPE.getDefaultState(), Direction.NORTH);
         final SimBuffer knot = dev.simulated_team.simulated.port.SimPartials.partialFacing(SimPartialModels.ROPE_KNOT, AllBlocks.ROPE.getDefaultState(), Direction.NORTH);
         final VertexConsumer vb = buffer.getBuffer(net.minecraft.client.renderer.rendertype.RenderTypes.solidMovingBlock());
-        final PoseStack ps = graphics.pose();
 
         final PonderRopePose currentPose = new PonderRopePose();
         currentPose.set(this.lastPose);

@@ -77,7 +77,7 @@ public class AugerIndicatorParticle extends SimpleAnimatedParticle {
     }
 
     public void move(final double x, final double y, final double z) {
-        final float time = AnimationTickHolder.getTicks(this.level);
+        final float time = AnimationTickHolder.getTicks();
         float angle = ((time * this.speed) % 360) - (this.speed / 2 * this.age * (((float) this.age) / this.lifetime));
         if (this.speed < 0 && this.direction.getAxis().isVertical())
             angle += 180;

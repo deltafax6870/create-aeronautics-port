@@ -18,7 +18,7 @@ import java.util.EnumMap;
 import java.util.Map;
 import java.util.function.Supplier;
 
-@EventBusSubscriber()
+@EventBusSubscriber(modid="offroad")
 public class NeoForgeOffroadConfigService implements OffroadConfig {
 
 	public static final Map<ModConfig.Type, ConfigBase> CONFIGS = new EnumMap<>(ModConfig.Type.class);

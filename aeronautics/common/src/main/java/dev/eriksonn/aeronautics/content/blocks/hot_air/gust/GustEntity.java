@@ -132,6 +132,12 @@ public class GustEntity extends Entity implements IEntityWithComplexSpawn {
     }
 
     @Override
+    public boolean hurtServer(net.minecraft.server.level.ServerLevel level, net.minecraft.world.damagesource.DamageSource source, float amount) {
+        // Gusts are transient air volumes, with the original non-damageable Entity behavior.
+        return false;
+    }
+
+    @Override
     public @NotNull PushReaction getPistonPushReaction() {
         return PushReaction.IGNORE;
     }

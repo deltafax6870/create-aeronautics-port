@@ -15,7 +15,7 @@ public abstract class ExtendoGripItemMixin extends Item {
     }
 
     @Override
-    public boolean canAttackBlock(final BlockState state, final Level level, final BlockPos pos, final Player player) {
-        return !player.isCreative();
+    public boolean canDestroyBlock(final net.minecraft.world.item.ItemStack stack, final BlockState state, final Level level, final BlockPos pos, final net.minecraft.world.entity.LivingEntity user) {
+        return !(user instanceof Player player) || !player.isCreative();
     }
 }

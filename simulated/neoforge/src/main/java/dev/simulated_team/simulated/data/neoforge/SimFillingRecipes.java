@@ -16,8 +16,8 @@ public class SimFillingRecipes extends FillingRecipeGen {
                   .require(CommonMetal.IRON.plates)
                   .output(SimItems.HONEY_GLUE));
 
-    public SimFillingRecipes(final PackOutput output, final CompletableFuture<HolderLookup.Provider> lookupProvider) {
-        super(output, lookupProvider, Simulated.MOD_ID);
+    public SimFillingRecipes(HolderLookup.Provider registries, net.minecraft.data.recipes.RecipeOutput recipeOutput) {
+        super(registries, recipeOutput, Simulated.MOD_ID);
     }
 
     @Override
@@ -25,4 +25,5 @@ public class SimFillingRecipes extends FillingRecipeGen {
         return "Simulated's Fantastic Filling Recipes";
     }
 
+    public void emitRecipes() { super.buildRecipes(); }
 }

@@ -8,7 +8,6 @@
     "accessor.CreativeModeInventoryScreenAccessor",
     "accessor.CreativeModeInventoryScreenSelectedTabAccessor",
     "accessor.KeyMappingsAccessor",
-    "accessor.LevelRendererAccessor",
     "conditional_display_target.DisplayLinkScreenMixin",
     "creative_tab_sections.CreativeModeInventoryScreenMixin",
     "creative_tab_sections.ItemPickerMenuMixin",
@@ -28,7 +27,6 @@
     "linked_typewriter.PonderTooltipHandlerMixin",
     "lodestone_compat.CompassItemPropertyFunctionMixin",
     "new_ponder.PonderSceneRegistryMixin",
-    "new_ponder.PonderTooltipHandlerAccessor",
     "new_ponder.PonderTooltipHandlerMixin",
     "new_ponder.PonderUIMixin",
     "physics_staff.GuiGraphicsMixin",
@@ -43,10 +41,16 @@
     "sounds.SoundEngineMixin",
     "sounds.SoundManagerMixin",
     "throttle_lever.GameRendererMixin",
-    "tooltip_flag.SessionSearchTreesMixin",
     "world_presets.CreateWorldScreenMixin",
     "world_presets.WorldTabMixin",
-    "diagram.BlockEntityDispatcherAccessor"
+    "diagram.BlockEntityDispatcherAccessor",
+    "accessor.ParrotElementAccessor",
+    "accessor.WorldSectionElementAccessor",
+    "dynamic_stress.KineticStatsMixin",
+    "end_sea.VanillaSubLevelRenderDispatcherMixin",
+    "ponder.TextWindowElementMixin",
+    "creative_tab_sections.CreativeModeTabMixin",
+    "client.AltitudeSensorClientMixin"
   ],
   "mixins": [
     "aabb.AABBMixin",
@@ -54,9 +58,7 @@
     "accessor.ContraptionAccessor",
     "accessor.ControlledContraptionEntityAccessor",
     "accessor.CreateBlockEntityBuilderAccessor",
-    "accessor.ParrotElementAccessor",
     "accessor.RedstoneLinkBlockEntityAccessor",
-    "accessor.WorldSectionElementAccessor",
     "assembly_preventer.ServerSubLevelMixin",
     "auger_shaft.GirderBlockMixin",
     "conditional_display_target.DisplayLinkBlockEntityMixin",
@@ -64,10 +66,7 @@
     "create_assembly.ElevatorPulleyBlockEntityMixin",
     "create_assembly.LinearActuatorBlockEntityMixin",
     "create_assembly.MechanicalBearingBlockEntityMixin",
-    "creative_tab_sections.CreativeModeTabMixin",
     "diving_boots.AirCurrentMixin",
-    "dynamic_stress.KineticStatsMixin",
-    "end_sea.VanillaSubLevelRenderDispatcherMixin",
     "extendo_grip.ExtendoGripItemMixin",
     "extra_kinetics.EncasedCogwheelBlockMixin",
     "extra_kinetics.GeneratingKineticBlockEntityMixin",
@@ -85,7 +84,6 @@
     "nav_table_compat.NixieTubeBlockMixin",
     "nav_table_compat.RedstoneLinkBlockMixin",
     "player.PlayerMixin",
-    "ponder.TextWindowElementMixin",
     "sable_hooks.SableCommonEventsMixin",
     "schematicannon_fix.SchematicPrinterMixin",
     "spring_item_bounce.EntityMixin",
@@ -97,7 +95,8 @@
     "accessor.EntitySectionManagerStorageAccessor",
     "accessor.EntityLevelCallbackAccessor",
     "accessor.HangingBoundsInvoker",
-    "accessor.ServerMovementCountersAccessor"
+    "accessor.ServerMovementCountersAccessor",
+    "accessor.FireBlockInvoker"
   ],
   "injectors": {
     "defaultRequire": 1

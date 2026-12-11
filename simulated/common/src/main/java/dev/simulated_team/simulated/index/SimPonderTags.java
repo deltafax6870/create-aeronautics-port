@@ -26,12 +26,9 @@ public class SimPonderTags {
 
         // Sim Tags
 
-        helper.registerTag(NAVIGATION_ITEMS)
-                .addToIndex()
-                .item(SimBlocks.NAVIGATION_TABLE.asItem())
-                .title("Navigation Items")
-                .description("Components which offer a destination to a Navigation Table")
-                .register();
+        dev.simulated_team.simulated.port.SimPonderItemTags.register(helper,NAVIGATION_ITEMS,
+                () -> SimBlocks.NAVIGATION_TABLE.asItem(),"Navigation Items",
+                "Components which offer a destination to a Navigation Table",true);
 
         itemHelper.addToTag(NAVIGATION_ITEMS)
                 .add(SimBlocks.NAVIGATION_TABLE.asItem()) // why create... why
@@ -41,12 +38,9 @@ public class SimPonderTags {
                 .add(Items.FILLED_MAP)
                 .add(SimBlocks.REDSTONE_MAGNET.asItem());
 
-        helper.registerTag(PHYSICS_BEHAVIOR)
-                .addToIndex()
-                .item(SimBlocks.PHYSICS_ASSEMBLER.asItem())
-                .title("Physics Behavior")
-                .description("Components which have unique physics behavior or interactions")
-                .register();
+        dev.simulated_team.simulated.port.SimPonderItemTags.register(helper,PHYSICS_BEHAVIOR,
+                () -> SimBlocks.PHYSICS_ASSEMBLER.asItem(),"Physics Behavior",
+                "Components which have unique physics behavior or interactions",true);
 
         itemHelper.addToTag(PHYSICS_BEHAVIOR)
                 .add(SimBlocks.PHYSICS_ASSEMBLER.asItem()) // why create... why
@@ -61,23 +55,17 @@ public class SimPonderTags {
                 .add(SimItems.SPRING.asItem())
                 .add(SimItems.ROPE_COUPLING.asItem());
 
-        helper.registerTag(THRUST_PRODUCING_BLOCKS)
-                .addToIndex()
-                .item(AllBlocks.ENCASED_FAN.asItem())
-                .title("Thrust Producing Blocks")
-                .description("Components which produce thrust on Simulated Contraptions")
-                .register();
+        dev.simulated_team.simulated.port.SimPonderItemTags.register(helper,THRUST_PRODUCING_BLOCKS,
+                () -> AllBlocks.ENCASED_FAN.asItem(),"Thrust Producing Blocks",
+                "Components which produce thrust on Simulated Contraptions",true);
 
         itemHelper.addToTag(THRUST_PRODUCING_BLOCKS)
                 .add(AllBlocks.ENCASED_FAN.asItem())
                 .add(AllBlocks.NOZZLE.asItem());
 
-        helper.registerTag(PHYSICS_SENSORS)
-                .addToIndex()
-                .item(SimBlocks.OPTICAL_SENSOR.asItem())
-                .title("Physics Sensor Blocks")
-                .description("Components which provide dynamic information about the world around them")
-                .register();
+        dev.simulated_team.simulated.port.SimPonderItemTags.register(helper,PHYSICS_SENSORS,
+                () -> SimBlocks.OPTICAL_SENSOR.asItem(),"Physics Sensor Blocks",
+                "Components which provide dynamic information about the world around them",true);
 
         itemHelper.addToTag(PHYSICS_SENSORS)
                 .add(SimBlocks.ALTITUDE_SENSOR.asItem())

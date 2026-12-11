@@ -1,17 +1,17 @@
 package dev.simulated_team.simulated.content.blocks.directional_gearshift;
 
-import com.tterrag.registrate.providers.DataGenContext;
-import com.tterrag.registrate.providers.RegistrateBlockstateProvider;
+import dev.simulated_team.simulated.port.data.NativeData.Context;
+import dev.simulated_team.simulated.port.data.NativeData.Provider;
 import dev.simulated_team.simulated.Simulated;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.client.model.generators.ModelFile;
-import net.neoforged.neoforge.client.model.generators.MultiPartBlockStateBuilder;
+import dev.simulated_team.simulated.port.data.NativeData.ModelFile;
+import dev.simulated_team.simulated.port.data.NativeData.Multipart;
 
 public class DirectionalGearshiftGenerator {
-    public static <P extends DirectionalGearshiftBlock> void generate(final DataGenContext<Block, P> context, final RegistrateBlockstateProvider provider) {
-        final MultiPartBlockStateBuilder builder = provider.getMultipartBuilder(context.get());
+    public static <P extends Block> void generate(final Context<Block, P> context, final Provider provider) {
+        final Multipart builder = provider.getMultipartBuilder(context.get());
 
         for (final BlockState state : context.get().getStateDefinition().getPossibleStates()) {
             final boolean alongFirst = state.getValue(DirectionalGearshiftBlock.AXIS_ALONG_FIRST_COORDINATE);
@@ -54,7 +54,7 @@ public class DirectionalGearshiftGenerator {
         }
     }
 
-    private static ModelFile model(final RegistrateBlockstateProvider p, final String part, final boolean powered, final boolean vertical) {
+    private static ModelFile model(final Provider p, final String part, final boolean powered, final boolean vertical) {
         return p.models().getExistingFile(Simulated.path("block/directional_gearshift/" + (vertical ? "vertical/" : "horizontal/") + part + (powered ? "_powered" : "")));
     }
 }

@@ -1,15 +1,15 @@
 package dev.simulated_team.simulated.content.blocks.redstone.redstone_accumulator;
 
-import com.tterrag.registrate.providers.DataGenContext;
-import com.tterrag.registrate.providers.RegistrateBlockstateProvider;
+import dev.simulated_team.simulated.port.data.NativeData.Context;
+import dev.simulated_team.simulated.port.data.NativeData.Provider;
 import com.tterrag.registrate.util.nullness.NonNullBiConsumer;
 import dev.simulated_team.simulated.Simulated;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.client.model.generators.ConfiguredModel;
-import net.neoforged.neoforge.client.model.generators.ModelFile;
-import net.neoforged.neoforge.client.model.generators.MultiPartBlockStateBuilder;
+import dev.simulated_team.simulated.port.data.NativeData.ConfiguredModel;
+import dev.simulated_team.simulated.port.data.NativeData.ModelFile;
+import dev.simulated_team.simulated.port.data.NativeData.Multipart;
 
 public class RedstoneAccumulatorBlockStateGen {
     public static ConfiguredModel.Builder rotateHorizontal(final Direction direction, final ConfiguredModel.Builder builder) {
@@ -18,7 +18,7 @@ public class RedstoneAccumulatorBlockStateGen {
         return builder;
     }
 
-    public static <P extends RedstoneAccumulatorBlock> NonNullBiConsumer<DataGenContext<Block, P>, RegistrateBlockstateProvider> generate() {
+    public static <P extends Block> NonNullBiConsumer<Context<Block, P>, Provider> generate() {
         return (ctx, prov) -> {
             final ModelFile backOff = sub(prov, "block_back_off");
             final ModelFile backOn = sub(prov, "block_back_on");
@@ -28,7 +28,7 @@ public class RedstoneAccumulatorBlockStateGen {
             final ModelFile torchOff = sub(prov, "torch_off");
             final ModelFile torchOn = sub(prov, "torch_on");
 
-            final MultiPartBlockStateBuilder builder = prov.getMultipartBuilder(ctx.get());
+            final Multipart builder = prov.getMultipartBuilder(ctx.get());
 
             for (final BlockState state : ctx.get().getStateDefinition().getPossibleStates()) {
                 final Direction facing = state.getValue(RedstoneAccumulatorBlock.FACING);
@@ -69,7 +69,7 @@ public class RedstoneAccumulatorBlockStateGen {
         };
     }
 
-    private static ModelFile sub(final RegistrateBlockstateProvider p, final String suffix) {
+    private static ModelFile sub(final Provider p, final String suffix) {
         return p.models().getExistingFile(Simulated.path("block/redstone_accumulator/" + suffix));
     }
 }

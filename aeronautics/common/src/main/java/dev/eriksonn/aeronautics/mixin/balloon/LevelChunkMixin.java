@@ -21,21 +21,12 @@ public class LevelChunkMixin {
 
     @Shadow @Final private Level level;
 
-    @Unique
-    private BlockPos simulated$blockSet = null;
-
-    @Inject(method = "setBlockState", at = @At("HEAD"))
-    private void simulated$preSetBlockState(final BlockPos pPos, final BlockState pState, final boolean pIsMoving,
-                                            final CallbackInfoReturnable<BlockState> cir) {
-        this.simulated$blockSet = pPos;
-    }
-
     @WrapOperation(method = "setBlockState", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/chunk/LevelChunkSection;setBlockState(IIILnet/minecraft/world/level/block/state/BlockState;)Lnet/minecraft/world/level/block/state/BlockState;"))
-    private BlockState simulated$setBlockState(final LevelChunkSection instance, final int pX, final int pY, final int pZ, final BlockState newState, final Operation<BlockState> original) {
+    private BlockState simulated$setBlockState(final LevelChunkSection instance, final int pX, final int pY, final int pZ, final BlockState newState, final Operation<BlockState> original, @com.llamalad7.mixinextras.sugar.Local(argsOnly = true) final BlockPos changedPos) {
         final BlockState oldState = original.call(instance, pX, pY, pZ, newState);
 
         if (this.level.isClientSide() && oldState != newState) {
-            BalloonMap.MAP.get(this.level).updateNearbyBalloons(this.simulated$blockSet, oldState, newState);
+            BalloonMap.MAP.get(this.level).updateNearbyBalloons(changedPos, oldState, newState);
         }
 
         return oldState;

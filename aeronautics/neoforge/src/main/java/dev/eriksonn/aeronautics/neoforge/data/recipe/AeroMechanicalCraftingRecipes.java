@@ -13,8 +13,8 @@ import net.neoforged.neoforge.common.Tags;
 import java.util.concurrent.CompletableFuture;
 
 public class AeroMechanicalCraftingRecipes extends MechanicalCraftingRecipeGen {
-	public AeroMechanicalCraftingRecipes(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
-		super(output, registries, Aeronautics.MOD_ID);
+	public AeroMechanicalCraftingRecipes(HolderLookup.Provider registries, net.minecraft.data.recipes.RecipeOutput recipeOutput) {
+		super(registries, recipeOutput, Aeronautics.MOD_ID);
 	}
 
 	private final GeneratedRecipe MOUNTED_POTATO_CANNON = this.create(AeroBlocks.MOUNTED_POTATO_CANNON::get)
@@ -34,4 +34,5 @@ public class AeroMechanicalCraftingRecipes extends MechanicalCraftingRecipeGen {
 	public String getName() {
 		return "Aero's Mischievous Mechanical Crafting Recipes";
 	}
+    public void emitRecipes() { super.buildRecipes(); }
 }

@@ -47,10 +47,10 @@ public class RockCuttingWheelRenderer extends SimSafeBlockEntityRenderer<RockCut
         wheel.transform(matrices.getModel());
 
         transformBuffer(facing, state.getValue(AbstractDirectionalAxisBlock.AXIS_ALONG_FIRST_COORDINATE), wheel);
-        wheel.rotateYCenteredDegrees(((LerpedFloat) context.temporaryData).getValue(AnimationTickHolder.getPartialTicks(context.world)));
+        wheel.rotateYCenteredDegrees(((LerpedFloat) context.temporaryData).getValue(AnimationTickHolder.getPartialTicks()));
 
         wheel.light(LevelRenderer.getLightCoords(renderWorld, context.localPos))
-                .useLevelLight(context.world, matrices.getWorld())
+                .useLevelLight(renderWorld, matrices.getWorld())
                 .renderInto(matrices.getViewProjection(), buffer.getBuffer(net.minecraft.client.renderer.rendertype.RenderTypes.solidMovingBlock()));
     }
 

@@ -11,8 +11,8 @@ import org.jetbrains.annotations.NotNull;
 import java.util.concurrent.CompletableFuture;
 
 public class AeroCrushingRecipes extends CrushingRecipeGen {
-	public AeroCrushingRecipes(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
-		super(output, registries, Aeronautics.MOD_ID);
+	public AeroCrushingRecipes(HolderLookup.Provider registries, net.minecraft.data.recipes.RecipeOutput recipeOutput) {
+		super(registries, recipeOutput, Aeronautics.MOD_ID);
 	}
 
 	GeneratedRecipe END_STONE_POWDER = create("end_stone_powder", b -> b
@@ -26,4 +26,5 @@ public class AeroCrushingRecipes extends CrushingRecipeGen {
 	public @NotNull String getName() {
 		return "Aero's Captivating Crushing Recipes";
 	}
+    public void emitRecipes() { super.buildRecipes(); }
 }

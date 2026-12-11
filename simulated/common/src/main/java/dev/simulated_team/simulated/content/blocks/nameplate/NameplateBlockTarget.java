@@ -24,7 +24,7 @@ public class NameplateBlockTarget extends ConditionalDisplayTarget {
 
     @Override
     public Component getErrorMessage(final DisplayLinkContext context) {
-        return SimLang.translate("nameplate.target.unwaxed").color(Color.RED).component();
+        return SimLang.translate("nameplate.target.unwaxed").color(Color.RED.getRGB()).component();
     }
 
     @Override

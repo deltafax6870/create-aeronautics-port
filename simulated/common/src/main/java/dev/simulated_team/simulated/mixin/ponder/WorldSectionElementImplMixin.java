@@ -12,23 +12,28 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(WorldSectionElementImpl.class)
 public class WorldSectionElementImplMixin {
 
-    @WrapOperation(method = "transformMS", at = @At(value = "INVOKE", target = "Ldev/engine_room/flywheel/lib/transform/PoseTransformStack;rotateYDegrees(F)Ldev/engine_room/flywheel/lib/transform/Rotate;", ordinal = 0))
-    public Rotate<PoseTransformStack> fixRotateY(final PoseTransformStack instance, final float v, final Operation<Rotate<PoseTransformStack>> original, @Local(ordinal = 1) final double rotZ) {
-        return instance.rotateZDegrees((float) rotZ);
+    @WrapOperation(method="transformMS", at=@At(value="INVOKE", target="Lcom/mojang/math/Axis;rotationDegrees(F)Lorg/joml/Quaternionf;", ordinal=1))
+    private org.joml.Quaternionf fixRotateY(com.mojang.math.Axis axis, float degrees,
+            Operation<org.joml.Quaternionf> original, @Local(ordinal=1) double rotation) {
+        return com.mojang.math.Axis.ZP.rotationDegrees((float) rotation);
     }
 
-    @WrapOperation(method = "transformMS", at = @At(value = "INVOKE", target = "Ldev/engine_room/flywheel/lib/transform/PoseTransformStack;rotateZDegrees(F)Ldev/engine_room/flywheel/lib/transform/Rotate;", ordinal = 0))
-    public Rotate<PoseTransformStack> fixRotateZ(final PoseTransformStack instance, final float v, final Operation<Rotate<PoseTransformStack>> original, @Local(ordinal = 2) final double rotY) {
-        return instance.rotateYDegrees((float) rotY);
+    @WrapOperation(method="transformMS", at=@At(value="INVOKE", target="Lcom/mojang/math/Axis;rotationDegrees(F)Lorg/joml/Quaternionf;", ordinal=2))
+    private org.joml.Quaternionf fixRotateZ(com.mojang.math.Axis axis, float degrees,
+            Operation<org.joml.Quaternionf> original, @Local(ordinal=2) double rotation) {
+        return com.mojang.math.Axis.YP.rotationDegrees((float) rotation);
     }
 
-    @WrapOperation(method = "transformMS", at = @At(value = "INVOKE", target = "Ldev/engine_room/flywheel/lib/transform/PoseTransformStack;rotateYDegrees(F)Ldev/engine_room/flywheel/lib/transform/Rotate;", ordinal = 1))
-    public Rotate<PoseTransformStack> fixUnRotateY(final PoseTransformStack instance, final float v, final Operation<Rotate<PoseTransformStack>> original, @Local(ordinal = 1) final double rotZ) {
-        return instance.rotateZDegrees((float) -rotZ);
+    @WrapOperation(method="transformMS", at=@At(value="INVOKE", target="Lcom/mojang/math/Axis;rotationDegrees(F)Lorg/joml/Quaternionf;", ordinal=4))
+    private org.joml.Quaternionf fixUnRotateY(com.mojang.math.Axis axis, float degrees,
+            Operation<org.joml.Quaternionf> original, @Local(ordinal=1) double rotation) {
+        return com.mojang.math.Axis.ZP.rotationDegrees((float) -rotation);
     }
 
-    @WrapOperation(method = "transformMS", at = @At(value = "INVOKE", target = "Ldev/engine_room/flywheel/lib/transform/PoseTransformStack;rotateZDegrees(F)Ldev/engine_room/flywheel/lib/transform/Rotate;", ordinal = 1))
-    public Rotate<PoseTransformStack> fixUnRotateZ(final PoseTransformStack instance, final float v, final Operation<Rotate<PoseTransformStack>> original, @Local(ordinal = 2) final double rotY) {
-        return instance.rotateYDegrees((float) -rotY);
+    @WrapOperation(method="transformMS", at=@At(value="INVOKE", target="Lcom/mojang/math/Axis;rotationDegrees(F)Lorg/joml/Quaternionf;", ordinal=5))
+    private org.joml.Quaternionf fixUnRotateZ(com.mojang.math.Axis axis, float degrees,
+            Operation<org.joml.Quaternionf> original, @Local(ordinal=2) double rotation) {
+        return com.mojang.math.Axis.YP.rotationDegrees((float) -rotation);
     }
+
 }

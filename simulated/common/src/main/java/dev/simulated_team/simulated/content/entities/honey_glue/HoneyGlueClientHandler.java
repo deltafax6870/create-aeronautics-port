@@ -296,7 +296,7 @@ public class HoneyGlueClientHandler implements InteractCallback {
 
             if (showText) {
                 final String dimensions = getDimensionalText(bb);
-                CreateLang.translate(key)
+                new dev.simulated_team.simulated.port.SimLangBuilder("create").translate(key)
                         .text(showDimensions ? dimensions : ".")
                         .color(color)
                         .sendStatus(player);

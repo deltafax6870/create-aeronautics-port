@@ -28,8 +28,7 @@ public class SteamVentRenderer extends SimSmartBlockEntityRenderer<SteamVentBloc
         final float signalStrength = Math.max(0, blockEntity.signalStrength / 15F);
 
         final BlockState state = blockEntity.getBlockState();
-        CachedBuffers
-                .partial(AeroPartialModels.STEAM_VENT_REDSTONE, state)
+        dev.simulated_team.simulated.port.SimPartials.partial(AeroPartialModels.STEAM_VENT_REDSTONE, state)
                 .light(light)
                 .color(SimColors.redstone(signalStrength))
                 .renderInto(ms, cutoutConsumer);

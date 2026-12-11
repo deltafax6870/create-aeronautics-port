@@ -99,7 +99,7 @@ public class WheelMountBlock extends HorizontalKineticBlock implements IBE<Wheel
         }
 
         if (level.isClientSide()) {
-            return this.onBlockEntityUseItemOn(level, blockPos, mount -> {
+            return this.onBlockEntityUse(level, blockPos, mount -> {
                 final ItemStack potentialTire = mount.getHeldItem();
                 if ((heldItem.isEmpty() && potentialTire.has(OffroadDataComponents.TIRE))
                         || (heldItem.has(OffroadDataComponents.TIRE) && potentialTire.has(OffroadDataComponents.TIRE))

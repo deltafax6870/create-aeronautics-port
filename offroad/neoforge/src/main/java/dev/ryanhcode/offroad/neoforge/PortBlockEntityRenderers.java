@@ -15,6 +15,7 @@ public final class PortBlockEntityRenderers {
     private PortBlockEntityRenderers() {}
     @SubscribeEvent
     public static void register(final EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(dev.ryanhcode.offroad.index.OffroadEntityTypes.BOREHEAD_CONTRAPTION_ENTITY.get(), com.simibubi.create.content.contraptions.render.ContraptionEntityRenderer::new);
         event.registerBlockEntityRenderer(OffroadBlockEntityTypes.WHEEL_MOUNT.get(), WheelMountRenderer::new);
         event.registerBlockEntityRenderer(OffroadBlockEntityTypes.BOREHEAD_BEARING.get(), BoreheadBearingRenderer::new);
         event.registerBlockEntityRenderer(OffroadBlockEntityTypes.ROCKCUTTING_WHEEL_BLOCK_ENTITY.get(), RockCuttingWheelRenderer::new);

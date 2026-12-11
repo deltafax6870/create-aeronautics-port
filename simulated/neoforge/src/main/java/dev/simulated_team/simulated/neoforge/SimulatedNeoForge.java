@@ -34,8 +34,7 @@ public final class SimulatedNeoForge {
         tabRegister.register("main_tab", () -> TAB);
         tabRegister.register(modEventBus);
 
-        NeoForge.EVENT_BUS.register(SimNeoForgeCommonEvents.class);
-        modEventBus.register(SimNeoForgeCommonEvents.ModBusEvents.class);
+
 
         dev.simulated_team.simulated.gametest.SimulatedGameTests.register(modEventBus);
         SimParticleTypesImpl.register(modEventBus);
@@ -50,6 +49,8 @@ public final class SimulatedNeoForge {
             modEventBus.register(NeoForgeSimPeripheralService.class);
         }
 
+        modEventBus.addListener((net.neoforged.neoforge.data.event.GatherDataEvent.Client e) -> dev.simulated_team.simulated.port.data.NativeData.gather(e));
+        modEventBus.addListener((net.neoforged.neoforge.data.event.GatherDataEvent.Server e) -> dev.simulated_team.simulated.port.data.NativeData.gather(e));
         Simulated.init();
         NeoForgeSimConfigService.register(ModLoadingContext.get(), modContainer);
     }

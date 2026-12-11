@@ -40,7 +40,7 @@ public class RedstoneMagnetBlock extends WrenchableDirectionalBlock implements I
     }
 
     @Override
-    public void neighborChanged(final BlockState state, final Level level, final BlockPos pos, final Block blockIn, final BlockPos fromPos,
+    public void neighborChanged(final BlockState state, final Level level, final BlockPos pos, final Block blockIn, final net.minecraft.world.level.redstone.Orientation orientation,
                                 final boolean isMoving) {
         if (level.isClientSide())
             return;

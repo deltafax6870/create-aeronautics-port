@@ -25,19 +25,5 @@ public class SimBlockEntityBuilderImpl<T extends BlockEntity, P> extends SimBloc
         return new SimBlockEntityBuilderImpl(owner, parent, name, callback, factory);
     }
 
-    @Override
-    protected void registerVisualizer() {
-
-        OneTimeEventReceiver.addModListener(Simulated.getRegistrate(), FMLClientSetupEvent.class, ($) -> {
-            final NonNullSupplier<SimpleBlockEntityVisualizer.Factory<T>> visualFactory = ((CreateBlockEntityBuilderAccessor<T, P>) this).getVisualFactory();
-            if (visualFactory != null) {
-                final Predicate<T> renderNormally = ((CreateBlockEntityBuilderAccessor<T, P>)this).getRenderNormally();
-                SimpleBlockEntityVisualizer.builder((BlockEntityType) this.getEntry()).factory(visualFactory.get()).skipVanillaRender((be) -> {
-                    return !renderNormally.test((T) be);
-                }).apply();
-            }
-
-        });
-    }
-
+    // Native Create tracks these builders and registers their visualizers in registerAllVisualizers().
 }

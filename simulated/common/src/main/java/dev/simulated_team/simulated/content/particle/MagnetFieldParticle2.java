@@ -58,7 +58,7 @@ public class MagnetFieldParticle2 extends SimpleAnimatedParticle {
 
 
     @Override
-    public void render(final VertexConsumer buffer, final Camera renderInfo, final float partialTicks) {
+    public void extract(final net.minecraft.client.renderer.state.level.QuadParticleRenderState buffer, final Camera renderInfo, final float partialTicks) {
         final Quaternionf quaternionf = new Quaternionf();
         this.getFacingCameraMode().setRotation(quaternionf, renderInfo, partialTicks);
         if (this.roll != 0.0F) {
@@ -94,7 +94,7 @@ public class MagnetFieldParticle2 extends SimpleAnimatedParticle {
         quaternionf.lookAlong(new Vector3f(dirX,dirY,dirZ),new Vector3f(x,y,z)).conjugate();
         quaternionf.rotateX((float)(Math.PI/2.0));
 
-        this.renderRotatedQuad(buffer, quaternionf, x+offsetX, y+offsetY, z+offsetZ, partialTicks);
+        this.extractRotatedQuad(buffer, quaternionf, x+offsetX, y+offsetY, z+offsetZ, partialTicks);
     }
 
     @Override

@@ -24,6 +24,10 @@ public class SimulatedClient {
 	public static final MergingGlueItemHandler MERGING_GLUE_ITEM_HANDLER = new MergingGlueItemHandler();
 
     public static void init() {
+        com.simibubi.create.content.contraptions.wrench.RadialWrenchMenu.registerBlacklistedBlock(dev.simulated_team.simulated.index.SimBlocks.SWIVEL_BEARING.getId());
+        com.simibubi.create.content.contraptions.wrench.RadialWrenchMenu.registerBlacklistedBlock(dev.simulated_team.simulated.index.SimBlocks.SWIVEL_BEARING_LINK_BLOCK.getId());
+        com.simibubi.create.content.contraptions.wrench.RadialWrenchMenu.registerBlacklistedBlock(dev.simulated_team.simulated.index.SimBlocks.PAIRED_DOCKING_CONNECTOR.getId());
+
         SimPartialModels.init();
         BlockPropertiesTooltip.init();
         SimResourceManagers.init();
