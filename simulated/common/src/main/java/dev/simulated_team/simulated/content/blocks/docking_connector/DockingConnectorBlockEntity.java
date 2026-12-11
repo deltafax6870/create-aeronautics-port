@@ -494,6 +494,19 @@ public class DockingConnectorBlockEntity extends SmartBlockEntity implements Sim
     }
 
     @Override
+    public void preRemoveSideEffects(final BlockPos pos, final BlockState state) {
+        if (this.level != null && !this.level.isClientSide()) {
+            if (state.getValue(DockingConnectorBlock.POWERED)) {
+                var paired = pos.relative(state.getValue(DockingConnectorBlock.FACING));
+                if (this.level.getBlockState(paired).is(dev.simulated_team.simulated.index.SimBlocks.PAIRED_DOCKING_CONNECTOR))
+                    this.level.removeBlock(paired, false);
+            }
+            net.minecraft.world.Containers.dropContents(this.level, pos, this.inventory);
+        }
+        super.preRemoveSideEffects(pos, state);
+    }
+
+    @Override
     public void remove() {
         super.remove();
         this.removeConstraint();
@@ -626,7 +639,7 @@ public class DockingConnectorBlockEntity extends SmartBlockEntity implements Sim
         final DockingConnectorBlockEntity other = this.getOtherConnector();
         if (other != null) {
             this.inventory.dock();
-            return new DockingConnectorDuoInventory(this, other);
+            return new DockingConnectorDuoInventory(this.inventory, other.inventory);
         } else {
             this.inventory.unDock();
             return this.inventory;

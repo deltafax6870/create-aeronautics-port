@@ -45,7 +45,7 @@ import java.util.List;
 import java.util.Set;
 
 public class SymmetricSailBlock extends RotatedPillarBlock implements IWrenchable, BlockSubLevelLiftProvider, SpecialBlockItemRequirement {
-    private static final int placementHelperId = PlacementHelpers.register(new SymmetricSailPlacementHelper(SymmetricSailBlock::checkItem, SymmetricSailBlock::checkState));
+    private static final IPlacementHelper SAIL_PLACEMENT_HELPER = PlacementHelpers.register(new SymmetricSailPlacementHelper(SymmetricSailBlock::checkItem, SymmetricSailBlock::checkState));
 
     protected final DyeColor color;
 
@@ -136,7 +136,7 @@ public class SymmetricSailBlock extends RotatedPillarBlock implements IWrenchabl
             return InteractionResult.SUCCESS;
         }
 
-        final IPlacementHelper placementHelper = PlacementHelpers.get(placementHelperId);
+        final IPlacementHelper placementHelper = SAIL_PLACEMENT_HELPER;
         if (placementHelper.matchesItem(heldItem)) {
             placementHelper.getOffset(player, level, blockState, blockPos, blockHitResult).placeInWorld(level, (BlockItem) heldItem.getItem(), player, interactionHand, blockHitResult);
             return InteractionResult.SUCCESS;
@@ -159,14 +159,14 @@ public class SymmetricSailBlock extends RotatedPillarBlock implements IWrenchabl
     }
 
     @Override
-    public void fallOn(final Level level, final BlockState state, final BlockPos pos, final Entity entity, final float fallDistance) {
+    public void fallOn(final Level level, final BlockState state, final BlockPos pos, final Entity entity, final double fallDistance) {
         super.fallOn(level, state, pos, entity, 0);
     }
 
     @Override
-    public void updateEntityAfterFallOn(final BlockGetter level, final Entity entity) {
+    public void updateEntityMovementAfterFallOn(final BlockGetter level, final Entity entity) {
         if (entity.isSuppressingBounce()) {
-            super.updateEntityAfterFallOn(level, entity);
+            super.updateEntityMovementAfterFallOn(level, entity);
         } else {
             this.bounce(entity);
         }
@@ -191,7 +191,7 @@ public class SymmetricSailBlock extends RotatedPillarBlock implements IWrenchabl
     }
 
     @Override
-    public ItemStack getCloneItemStack(final LevelReader level, final BlockPos pos, final BlockState state) {
+    public ItemStack getCloneItemStack(final LevelReader level, final BlockPos pos, final BlockState state, final boolean includeData) {
         return SimBlocks.WHITE_SYMMETRIC_SAIL.asStack();
     }
 

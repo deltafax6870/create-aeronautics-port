@@ -35,11 +35,11 @@ public final class AeroJEI implements IModPlugin {
     public void registerRecipes(final IRecipeRegistration registration) {
         final ItemStack levititeBlend = AeroFluidsNeoForge.LEVITITE_BLEND.getBucket().get().getDefaultInstance();
         registration.addRecipes(MYSTERY_CONVERSION, List.of(
-                createConversion("levitite", Ingredient.of(levititeBlend), AeroBlocks.LEVITITE.asStack()),
-                createConversion("pearlescent_levitite", Ingredient.of(levititeBlend), AeroBlocks.PEARLESCENT_LEVITITE.asStack()),
+                createConversion("levitite", Ingredient.of(levititeBlend.getItem()), AeroBlocks.LEVITITE.asStack()),
+                createConversion("pearlescent_levitite", Ingredient.of(levititeBlend.getItem()), AeroBlocks.PEARLESCENT_LEVITITE.asStack()),
                 createConversion(
                         "music_disc_cloud_skipper",
-                        Ingredient.of(AeroTags.ItemTags.CONVERTS_TO_CLOUD_SKIPPER),
+                        Ingredient.of(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(AeroTags.ItemTags.CONVERTS_TO_CLOUD_SKIPPER).orElseThrow()),
                         AeroItems.MUSIC_DISC_CLOUD_SKIPPER.asStack()
                 )
         ));
@@ -55,6 +55,6 @@ public final class AeroJEI implements IModPlugin {
                 .withItemIngredients(input)
                 .withSingleItemOutput(output)
                 .build();
-        return new RecipeHolder<>(recipeId, recipe);
+        return new RecipeHolder<>(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.RECIPE, recipeId), recipe);
     }
 }

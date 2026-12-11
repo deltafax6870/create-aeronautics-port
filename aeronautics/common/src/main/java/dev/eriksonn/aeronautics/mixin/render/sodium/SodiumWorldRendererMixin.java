@@ -35,7 +35,7 @@ public class SodiumWorldRendererMixin {
 
                 time.setFloat(ticks + pt);
             }
-            LevititeShaderManager.prepareShaderForWorld(VeilRenderBridge.toShaderInstance(shader), x, y, z);
+            LevititeShaderManager.prepareShaderForWorld(VeilRenderBridge.toShaderInstance(shader)::getUniform, x, y, z);
         }
     }
 
@@ -46,7 +46,7 @@ public class SodiumWorldRendererMixin {
             if (shader == null) return;
 
             // reset back to world once rendering is done, for safety
-            LevititeShaderManager.prepareShaderForWorld(VeilRenderBridge.toShaderInstance(shader), x, y, z);
+            LevititeShaderManager.prepareShaderForWorld(VeilRenderBridge.toShaderInstance(shader)::getUniform, x, y, z);
         }
     }
 }

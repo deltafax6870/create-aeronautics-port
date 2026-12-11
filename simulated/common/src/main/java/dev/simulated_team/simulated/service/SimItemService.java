@@ -12,7 +12,7 @@ public interface SimItemService {
         return itemStack.getItem() instanceof DyeItem ? itemStack.get(net.minecraft.core.component.DataComponents.DYE) : null;
     }
 
-    int getBurnTime(final ItemStack stack);
+    int getBurnTime(final ItemStack stack, final net.minecraft.world.level.Level level);
 
     int getSuperheatedBurnTime(final ItemStack stack);
 }

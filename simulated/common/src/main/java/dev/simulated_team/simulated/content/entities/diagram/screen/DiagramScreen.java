@@ -466,7 +466,7 @@ public class DiagramScreen extends SimScreen {
 
     @Override
     protected void renderWindowBackground(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float partialTicks) {
-        graphics.fill(0, 0, this.width, this.height, -10, 0x4fffffff);
+        graphics.fill(0, 0, this.width, this.height, 0x4fffffff);
     }
 
     @Override
@@ -581,14 +581,14 @@ public class DiagramScreen extends SimScreen {
 
     @Override
     protected void renderWindow(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float partialTicks) {
-        final PoseStack ps = graphics.pose();
+        final org.joml.Matrix3x2fStack ps = graphics.pose();
 
         if (this.subLevel.isRemoved() || this.diagram.isRemoved()) {
             this.onClose();
             return;
         }
 
-        this.note.renderWidget(graphics, mouseX, mouseY, partialTicks);
+        this.note.extractRenderState(graphics, mouseX, mouseY, partialTicks);
         this.renderContents(this.subLevel, partialTicks);
 
         // genuinely how can this be null they are assigned values in the constructor
@@ -597,7 +597,7 @@ public class DiagramScreen extends SimScreen {
             this.turnUpButton.visible = this.turnUpButton.active = this.config.pitch() > -45.0f;
         }
 
-        ps.pushPose();
+        ps.pushMatrix();
 
         for (final DiagramForceGroupToggle widget : this.forceToggleWidgets) {
             widget.active = this.paperVisible;
@@ -609,18 +609,18 @@ public class DiagramScreen extends SimScreen {
         final int diagramY = this.height / 2 - DIAGRAM_TEXTURE.height / 2;
 
         // Render config paper
-        ps.pushPose();
-        ps.translate(diagramX, diagramY, 0);
-        ps.translate(-this.getPaperOffset(partialTicks), 0, 0.0f);
+        ps.pushMatrix();
+        ps.translate(diagramX, diagramY);
+        ps.translate(-this.getPaperOffset(partialTicks), 0);
         SimGUITextures.DIAGRAM_PAPER.render(graphics, 0, 0);
-        ps.popPose();
+        ps.popMatrix();
 
         for (final DiagramForceGroupToggle widget : this.forceToggleWidgets) {
-            widget.render(graphics, mouseX, mouseY, partialTicks);
+            widget.extractRenderState(graphics, mouseX, mouseY, partialTicks);
         }
 
         // Render diagram
-        ps.translate(diagramX, diagramY, 0);
+        ps.translate(diagramX, diagramY);
 
         // Main background
         DIAGRAM_TEXTURE.render(graphics, 0, 0);
@@ -629,14 +629,14 @@ public class DiagramScreen extends SimScreen {
 
         final String text = this.subLevel.getName();
 
-        ps.pushPose();
-        ps.translate(0, 0, 1);
+        ps.pushMatrix();
+        graphics.nextStratum();
         if (text != null && !text.isEmpty()) {
             final int footerW = this.font.width(text);
             graphics.fill(DIAGRAM_TEXTURE.width - footerW - 7, DIAGRAM_TEXTURE.height - 5 - this.font.lineHeight, DIAGRAM_TEXTURE.width - 4, DIAGRAM_TEXTURE.height - 3, BG_COLOR.getRGB());
             graphics.text(this.font, text, DIAGRAM_TEXTURE.width - footerW - 5, DIAGRAM_TEXTURE.height - 3 - this.font.lineHeight, dev.simulated_team.simulated.port.SimGui.textColor(TEXT_COLOR.getRGB()), false);
         }
-        ps.popPose();
+        ps.popMatrix();
 
         this.renderArrows(graphics,
                 mouseX,
@@ -653,13 +653,13 @@ public class DiagramScreen extends SimScreen {
             this.renderCenterOfMass(graphics);
         }
 
-        ps.popPose();
+        ps.popMatrix();
 
     }
 
     @Override
     protected void renderWindowForeground(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float partialTicks) {
-        final PoseStack ps = graphics.pose();
+        final org.joml.Matrix3x2fStack ps = graphics.pose();
 
         this.renderMagnificationHighlight(graphics, mouseX, mouseY, ps);
 
@@ -672,7 +672,7 @@ public class DiagramScreen extends SimScreen {
         super.renderWindowForeground(graphics, mouseX, mouseY, partialTicks);
     }
 
-    private void renderMagnificationHighlight(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final PoseStack ps) {
+    private void renderMagnificationHighlight(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final org.joml.Matrix3x2fStack ps) {
         final boolean initiallyWithinNote = this.note.contains(MAGNIFYING_CENTER.x, MAGNIFYING_CENTER.y);
 
         this.updateMagnificationBox(mouseX, mouseY);
@@ -682,8 +682,8 @@ public class DiagramScreen extends SimScreen {
         }
 
         if (initiallyWithinNote || (/*this.isMagnifying() && */this.contains(MAGNIFYING_CENTER.x, MAGNIFYING_CENTER.y))) {
-            ps.pushPose();
-            ps.translate(0, 0, 1);
+            ps.pushMatrix();
+            graphics.nextStratum();
 
             final Vector2d min = new Vector2d(MAGNIFYING_MIN);
             final Vector2d max = new Vector2d(MAGNIFYING_MAX);
@@ -708,12 +708,12 @@ public class DiagramScreen extends SimScreen {
             final int color = valid ? 0x90ffffff : 0x90ffaaaa;
 
             graphics.fill((int) startX, (int) startY, (int) endX, (int) endY, fillColor);
-            graphics.hLine((int) startX, (int) endX, (int) startY, color);
-            graphics.hLine((int) startX, (int) endX, (int) endY, color);
-            graphics.vLine((int) startX, (int) startY, (int) endY, color);
-            graphics.vLine((int) endX, (int) startY, (int) endY, color);
+            graphics.horizontalLine((int) startX, (int) endX, (int) startY, color);
+            graphics.horizontalLine((int) startX, (int) endX, (int) endY, color);
+            graphics.verticalLine((int) startX, (int) startY, (int) endY, color);
+            graphics.verticalLine((int) endX, (int) startY, (int) endY, color);
 
-            ps.popPose();
+            ps.popMatrix();
         }
     }
 
@@ -741,22 +741,12 @@ public class DiagramScreen extends SimScreen {
     }
 
     public static void renderFBO(final GuiGraphicsExtractor graphics, final AdvancedFbo fbo, final int width, final int height) {
-        final int id = fbo.getColorTextureAttachment(0).getId();
-
-        RenderSystem.setShaderTexture(0, id);
-        RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
-        GlStateManager._enableBlend();
-        final Matrix4f matrix4f = graphics.pose().last().pose();
-        final BufferBuilder bufferbuilder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
-
-        final float x1 = 0.0f;
-        final float y1 = 0.0f;
-        bufferbuilder.addVertex(matrix4f, x1, y1, 0.0f).setUv(0.0f, 1.0f).setColor(0xFFFFFFFF);
-        bufferbuilder.addVertex(matrix4f, x1, height, 0.0f).setUv(0.0f, 0.0f).setColor(0xFFFFFFFF);
-        bufferbuilder.addVertex(matrix4f, width, height, 0.0f).setUv(1.0f, 0.0f).setColor(0xFFFFFFFF);
-        bufferbuilder.addVertex(matrix4f, width, y1, 0.0f).setUv(1.0f, 1.0f).setColor(0xFFFFFFFF);
-        BufferUploader.drawWithShader(bufferbuilder.buildOrThrow());
-        GlStateManager._disableBlend();
+        var target = fbo.toRenderTarget();
+        var sampler = RenderSystem.getSamplerCache().getClampToEdge(com.mojang.blaze3d.textures.FilterMode.NEAREST);
+        graphics.submitGuiElementRenderState(new net.minecraft.client.renderer.state.gui.BlitRenderState(
+                net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED,
+                net.minecraft.client.gui.render.TextureSetup.singleTexture(target.getColorTextureView(), sampler),
+                new org.joml.Matrix3x2f(graphics.pose()), 0, 0, width, height, 0, 1, 1, 0, -1, graphics.peekScissorStack()));
     }
 
     public void renderArrows(final GuiGraphicsExtractor graphics,
@@ -776,7 +766,7 @@ public class DiagramScreen extends SimScreen {
             final Map<ForceGroup, List<ForceClusterFinder.Cluster>> clusters = new HashMap<>();
 
             for (final Identifier groupId : this.config.enabledForceGroups()) {
-                final ForceGroup group = ForceGroups.REGISTRY.get(groupId);
+                final ForceGroup group = ForceGroups.REGISTRY.getValue(groupId);
                 assert group != null;
 
                 final List<QueuedForceGroup.PointForce> forces = this.serverData.forces().get(group);
@@ -792,7 +782,7 @@ public class DiagramScreen extends SimScreen {
             }
 
             for (final Identifier groupId : this.config.enabledForceGroups()) {
-                final ForceGroup group = ForceGroups.REGISTRY.get(groupId);
+                final ForceGroup group = ForceGroups.REGISTRY.getValue(groupId);
                 assert group != null;
 
                 final List<ForceClusterFinder.Cluster> cluster = clusters.get(group);
@@ -854,10 +844,10 @@ public class DiagramScreen extends SimScreen {
         final double facingDot = orientation.transformInverse(globalFirstDir, new Vector3d()).dot(OrientedBoundingBox3d.FORWARD);
 
         if (Math.abs(facingDot) > 0.85) {
-            final PoseStack ps = graphics.pose();
-            ps.pushPose();
+            final org.joml.Matrix3x2fStack ps = graphics.pose();
+            ps.pushMatrix();
 
-            ps.translate(0.0, 0.0, 1.0f);
+            graphics.nextStratum();
 
             // tooltip time!
             if (mousePos.sub(originCoords, new Vector2d()).lengthSquared() < 8.0 * 8.0) {
@@ -872,7 +862,7 @@ public class DiagramScreen extends SimScreen {
                 SimGUITextures.DIAGRAM_ICON_ARROW_OUT_PAGE.render(graphics, (int) originCoords.x - 8, (int) originCoords.y - 8, new Color(color));
             }
 
-            ps.popPose();
+            ps.popMatrix();
             return;
         }
 
@@ -893,9 +883,9 @@ public class DiagramScreen extends SimScreen {
         final int x2 = (int) resultCoords.x();
         final int y2 = (int) resultCoords.y();
 
-        final MultiBufferSource.BufferSource bufferSource = graphics.bufferSource();
-        final VertexConsumer builder = bufferSource.getBuffer(RenderType.gui());
-        final Matrix4f pose = graphics.pose().last().pose();
+        final dev.simulated_team.simulated.port.SimGuiQuadBatch builder = new dev.simulated_team.simulated.port.SimGuiQuadBatch();
+        final var guiPose = graphics.pose();
+        final Matrix4f pose = new Matrix4f().m00(guiPose.m00()).m01(guiPose.m01()).m10(guiPose.m10()).m11(guiPose.m11()).m30(guiPose.m20()).m31(guiPose.m21());
 
         final Vector2d arrowLeft = new Vector2d(-arrowDir.y(), arrowDir.x()).mul(4.0);
         final Vector2d arrowRight = new Vector2d(arrowDir.y(), -arrowDir.x()).mul(4.0);
@@ -938,6 +928,7 @@ public class DiagramScreen extends SimScreen {
         builder.addVertex(pose, (float) x1 - inflation, (float) y1 + 1 + inflation, (float) z).setColor(color);
         builder.addVertex(pose, (float) x1 + 1 + inflation, (float) y1 + 1 + inflation, (float) z).setColor(color);
         builder.addVertex(pose, (float) x1 + 1 + inflation, (float) y1 - inflation, (float) z).setColor(color);
+        builder.submit(graphics);
     }
 
     private static void addForceArrowTooltip(final ForceGroup forceGroup, final int forceCount, final double forceMagnitude, final int color, final List<FormattedText> tooltipLines) {
@@ -955,7 +946,7 @@ public class DiagramScreen extends SimScreen {
         return x >= padding && x < width - padding && y >= padding && y < height - padding;
     }
 
-    private static void drawLine(final VertexConsumer builder, final Matrix4f pose, int x1, int y1, final int x2, final int y2, final int color, final int inflation) {
+    private static void drawLine(final dev.simulated_team.simulated.port.SimGuiQuadBatch builder, final Matrix4f pose, int x1, int y1, final int x2, final int y2, final int color, final int inflation) {
         // don't miss none of them pixels! you heard me!
         final int z = 1;
         final int dx = Math.abs(x2 - x1);
@@ -1002,11 +993,11 @@ public class DiagramScreen extends SimScreen {
 
         final SimGUITextures tex = SimGUITextures.DIAGRAM_ICON_COM;
 
-        final PoseStack pose = graphics.pose();
-        pose.pushPose();
-        pose.translate(screenCoords.x - 8, screenCoords.y - 8, 0);
-        graphics.blit(tex.location, 0, 0, 5, tex.startX, tex.startY, tex.width, tex.height, tex.texWidth, tex.texHeight);
-        pose.popPose();
+        final org.joml.Matrix3x2fStack pose = graphics.pose();
+        pose.pushMatrix();
+        pose.translate((float)screenCoords.x - 8, (float)screenCoords.y - 8);
+        tex.render(graphics, 0, 0);
+        pose.popMatrix();
     }
 
     /**
@@ -1057,7 +1048,7 @@ public class DiagramScreen extends SimScreen {
         final Color colorBackground = new Color(0xff3d322a);
         final Color colorBorderTop = new Color(0xff5d483a);
         final Color colorBorderBot = new Color(0xff5d483a);
-        RemovedGuiUtils.drawHoveringText(guiGraphics, lines, x, y, guiGraphics.guiWidth(), guiGraphics.guiHeight(), -1, colorBackground.getRGB(), colorBorderTop.getRGB(), colorBorderBot.getRGB(), font);
+        dev.simulated_team.simulated.port.SimGui.tooltip(guiGraphics, font, lines, x, y, colorBackground.getRGB(), colorBorderTop.getRGB(), colorBorderBot.getRGB());
     }
 
     public void setConfigDirty() {
@@ -1071,8 +1062,8 @@ public class DiagramScreen extends SimScreen {
     public record GreebleRenderable(int x, int y, int width, int height, Identifier texture,
                                     Greeble.TextureSlice slice) implements Renderable {
         @Override
-        public void render(final GuiGraphicsExtractor guiGraphics, final int i, final int i1, final float v) {
-            guiGraphics.blit(this.texture, this.x, this.y, this.slice.x(), this.slice.y(), this.slice.width(), this.slice.height(), this.width, this.height);
+        public void extractRenderState(final GuiGraphicsExtractor guiGraphics, final int i, final int i1, final float v) {
+            guiGraphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, this.texture, this.x, this.y, this.slice.x(), this.slice.y(), this.slice.width(), this.slice.height(), this.width, this.height);
         }
     }
 }

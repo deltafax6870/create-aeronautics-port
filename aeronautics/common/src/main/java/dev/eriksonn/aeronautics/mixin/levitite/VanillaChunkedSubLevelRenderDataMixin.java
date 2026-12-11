@@ -9,7 +9,7 @@ import dev.eriksonn.aeronautics.index.client.AeroRenderTypes;
 import dev.ryanhcode.sable.sublevel.ClientSubLevel;
 import dev.ryanhcode.sable.sublevel.render.vanilla.VanillaChunkedSubLevelRenderData;
 import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.ShaderInstance;
+import dev.ryanhcode.sable.port.SableNativeProgram;
 import org.joml.Matrix4f;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -24,7 +24,7 @@ public class VanillaChunkedSubLevelRenderDataMixin {
 
     @WrapMethod(method = "renderChunkedSubLevel")
     public void renderChunkedSubLevel(final RenderType layer,
-                                      final ShaderInstance shader,
+                                      final SableNativeProgram shader,
                                       final Matrix4f modelView,
                                       final double camX,
                                       final double camY,
@@ -32,19 +32,19 @@ public class VanillaChunkedSubLevelRenderDataMixin {
                                       final Operation<Void> original) {
         if (layer == AeroRenderTypes.levitite()) {
             final LevititeShaderManager manager = LevititeShaderManager.getInstance(this.subLevel);
-            manager.prepareShaderForSublevel(this.subLevel, shader, camX, camY, camZ);
+            manager.prepareShaderForSublevel(this.subLevel, shader::getUniform, camX, camY, camZ);
             original.call(layer, shader, modelView, camX, camY, camZ);
 
         } else if (layer == AeroRenderTypes.levititeGhosts()) {
             final LevititeShaderManager manager = LevititeShaderManager.getInstance(this.subLevel);
             if (manager.needsLayers()) {
-                manager.prepareShaderForSublevel(this.subLevel, shader, camX, camY, camZ);
-                shader.safeGetUniform("layerIndex").set(1);
+                manager.prepareShaderForSublevel(this.subLevel, shader::getUniform, camX, camY, camZ);
+                { var uniform = shader.getUniform("layerIndex"); if (uniform != null) uniform.set(1); }
                 GlStateManager._disableDepthTest();
                 original.call(layer, shader, modelView, camX, camY, camZ);
-                shader.safeGetUniform("layerIndex").set(-1);
+                { var uniform = shader.getUniform("layerIndex"); if (uniform != null) uniform.set(-1); }
                 original.call(layer, shader, modelView, camX, camY, camZ);
-                shader.safeGetUniform("layerIndex").set(0);
+                { var uniform = shader.getUniform("layerIndex"); if (uniform != null) uniform.set(0); }
                 GlStateManager._enableDepthTest();
             }
         } else

@@ -43,6 +43,9 @@ public class DockingConnectorTank extends SingleTank {
     }
 
     @Override
+    public @Nullable SingleTank insertionStorage() { return canInteract() ? connectedTank : null; }
+
+    @Override
     public long insert(final CFluidType insertedType, final long maxAmount, final boolean simulate, final Runnable beforeApply) {
         if (!this.canInteract()) {
             return 0;

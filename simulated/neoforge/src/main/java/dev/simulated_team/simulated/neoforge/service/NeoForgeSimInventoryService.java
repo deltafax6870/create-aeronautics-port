@@ -47,9 +47,9 @@ public class NeoForgeSimInventoryService implements SimInventoryService {
     @Override
     public <T extends InventoryLoaderWrapper> T getInventory(@Nullable final BlockEntity be, @Nullable final Direction dir) {
         if (be != null) {
-            final IItemHandler handler = be.getLevel().getCapability(Capabilities.ItemHandler.BLOCK, be.getBlockPos(), dir);
+            final var handler = be.getLevel().getCapability(Capabilities.Item.BLOCK, be.getBlockPos(), dir);
             if (handler != null) {
-                return (T) new InventoryLoaderWrapperImpl(handler);
+                return (T) new InventoryLoaderWrapperImpl(new dev.simulated_team.simulated.multiloader.inventory.neoforge.NativeItemHandlerView(handler));
             }
         }
 

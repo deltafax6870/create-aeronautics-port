@@ -20,7 +20,9 @@ import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
+import dev.simulated_team.simulated.port.SimSpriteMappedModel;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
@@ -77,24 +79,24 @@ public class SteeringWheelRenderer extends SimKineticBlockEntityRenderer<Steerin
 
     private SimBuffer getWheelModel(final SteeringWheelBlockEntity be) {
         final ModelKey key = new ModelKey(be.material);
-        return SuperByteBufferCache.getInstance().get(STEERING_WHEEL, key, () -> {
-            final BakedModel model = generateModel(SimPartialModels.STEERING_WHEEL.get(), be.material);
+        return SimBuffer.wrap(SuperByteBufferCache.getInstance().get(STEERING_WHEEL, key, () -> {
+            final BlockStateModel model = generateModel(SimPartialModels.STEERING_WHEEL.get(), be.material);
             return SuperBufferFactory.getInstance().createForBlock(model, Blocks.AIR.defaultBlockState(), new PoseStack());
-        });
+        }));
     }
 
-    public static BakedModel generateModel(final BakedModel template, final BlockState planksBlockState) {
+    public static BlockStateModel generateModel(final BlockStateModel template, final BlockState planksBlockState) {
         final Block planksBlock = planksBlockState.getBlock();
         final Identifier id = RegisteredObjectsHelper.getKeyOrThrow(planksBlock);
         final String wood = plankStateToWoodName(planksBlockState);
 
         if (wood == null)
-            return BakedModelHelper.generateModel(template, sprite -> null);
+            return template;
 
         final Map<TextureAtlasSprite, TextureAtlasSprite> map = new Reference2ReferenceOpenHashMap<>();
-        map.put(WaterWheelRenderer.OAK_PLANKS_TEMPLATE.get(), getSpriteOnSide(planksBlockState, Direction.UP));
+        map.put(getSpriteOnSide(Blocks.OAK_PLANKS.defaultBlockState(), Direction.UP), getSpriteOnSide(planksBlockState, Direction.UP));
 
-        return BakedModelHelper.generateModel(template, map::get);
+        return new SimSpriteMappedModel(template, map::get);
     }
 
     public record ModelKey(BlockState material) {
@@ -117,27 +119,14 @@ public class SteeringWheelRenderer extends SimKineticBlockEntityRenderer<Steerin
     }
 
     private static TextureAtlasSprite getSpriteOnSide(final BlockState state, final Direction side) {
-        final BakedModel model = Minecraft.getInstance()
-                .getBlockRenderer()
-                .getBlockModel(state);
-        if (model == null)
-            return null;
-        final RandomSource random = RandomSource.create();
-        random.setSeed(42L);
-        List<BakedQuad> quads = model.getQuads(state, side, random);
-        if (!quads.isEmpty()) {
-            return quads.get(0)
-                    .getSprite();
+        final BlockStateModel model = Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(state);
+        final var parts = new java.util.ArrayList<BlockStateModelPart>();
+        model.collectParts(RandomSource.create(42L), parts);
+        for (var part : parts) {
+            var quads = part.getQuads(side);
+            if (!quads.isEmpty()) return quads.getFirst().materialInfo().sprite();
+            for (var quad : part.getQuads(null)) if (quad.direction() == side) return quad.materialInfo().sprite();
         }
-        random.setSeed(42L);
-        quads = model.getQuads(state, null, random);
-        if (!quads.isEmpty()) {
-            for (final BakedQuad quad : quads) {
-                if (quad.getDirection() == side) {
-                    return quad.getSprite();
-                }
-            }
-        }
-        return model.getParticleIcon();
+        return model.particleMaterial().sprite();
     }
 }

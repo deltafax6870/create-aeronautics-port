@@ -29,7 +29,8 @@ import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.player.PlayerRenderer;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import dev.simulated_team.simulated.port.SimGeometrySnapshot;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
@@ -44,7 +45,7 @@ import java.lang.Math;
 import java.util.ArrayList;
 import java.util.List;
 
-public class LaunchedPlungerEntityRenderer extends EntityRenderer<LaunchedPlungerEntity> {
+public class LaunchedPlungerEntityRenderer extends EntityRenderer<LaunchedPlungerEntity, LaunchedPlungerEntityRenderer.State> {
 
     private static final Quaternionf POSITIVE_Y = new Quaternionf().setAngleAxis(Math.PI / 2, 1, 0, 0);
     private static final Quaternionf NEGATIVE_Y = new Quaternionf().setAngleAxis(-Math.PI / 2, 1, 0, 0);
@@ -80,24 +81,39 @@ public class LaunchedPlungerEntityRenderer extends EntityRenderer<LaunchedPlunge
         final Vector4f v4 = new Vector4f((float) focusPoint.x, (float) focusPoint.y, (float) focusPoint.z, 1.0f);
 
 
-        final Matrix4f actualProjMat = gameRenderer.getProjectionMatrix(gameRenderer.getFov(camera, AnimationTickHolder.getPartialTicks(), true));
+        final Matrix4f actualProjMat = dev.simulated_team.simulated.port.SimCameraProjection.projection(camera);
         actualProjMat.invert(new Matrix4f()).transform(v4);
         PlungerLauncherItemRenderer.itemProjMat.transform(v4);
         final Vec3 cameraPosition = camera.position();
         focusPoint.set(v4.x, v4.y, v4.z);
         orientation.transform(focusPoint);
 
-        final double fov = gameRenderer.getFov(camera, pt, true);
+        final double fov = camera.getFov();
         focusPoint.mul(100 / fov);
         focusPoint.add(cameraPosition.x, cameraPosition.y, cameraPosition.z);
 
         return JOMLConversion.toMojang(focusPoint);
     }
 
-    @Override
-    public void render(final LaunchedPlungerEntity entity, final float f, final float pt, final PoseStack poseStack, final MultiBufferSource multiBufferSource, final int light) {
-        super.render(entity, f, pt, poseStack, multiBufferSource, light);
-
+    public static final class State extends EntityRenderState {
+        java.util.List<SimGeometrySnapshot.Geometry> body = java.util.List.of(), rope = java.util.List.of();
+    }
+    @Override public State createRenderState() { return new State(); }
+    @Override public void extractRenderState(LaunchedPlungerEntity entity, State state, float partialTick) {
+        super.extractRenderState(entity, state, partialTick);
+        var body = new SimGeometrySnapshot(); var rope = new SimGeometrySnapshot();
+        capture(entity, partialTick, new PoseStack(), body, rope, getPackedLightCoords(entity, partialTick));
+        state.body = body.freeze(); state.rope = rope.freeze();
+    }
+    @Override public void submit(State state, PoseStack pose, net.minecraft.client.renderer.SubmitNodeCollector output,
+            net.minecraft.client.renderer.state.level.CameraRenderState camera) {
+        super.submit(state, pose, output, camera);
+        for(var geometry : state.body) geometry.submit(pose, output);
+        var cameraRelative = new PoseStack();
+        for(var geometry : state.rope) geometry.submit(cameraRelative, output);
+    }
+    private void capture(final LaunchedPlungerEntity entity, final float pt, final PoseStack poseStack,
+            final MultiBufferSource multiBufferSource, final MultiBufferSource ropeBuffers, final int light) {
         // render to sublevel and invert rotate rope to be accurate
         final LaunchedPlungerEntity other = entity.getOther();
 
@@ -171,12 +187,11 @@ public class LaunchedPlungerEntityRenderer extends EntityRenderer<LaunchedPlunge
             target = targetOldPos.lerp(targetNewPos, pt).add(otherNormal.scale(scalingFactor));
         } else {
             final Entity owner = entity.getOwner();
-            if (entity.getData(LaunchedPlungerEntity.OTHER_PLUNGER).isEmpty() && owner == Minecraft.getInstance().player && Minecraft.getInstance().options.getCameraType().isFirstPerson()) {
+            if (entity.getData(LaunchedPlungerEntity.OTHER_PLUNGER).isEmpty() && owner == Minecraft.getInstance().player && Minecraft.getInstance().options.getCameraType().isFirstPerson()
+                    && Minecraft.getInstance().getEntityRenderDispatcher().camera == Minecraft.getInstance().gameRenderer.getMainCamera()) {
                 target = getFirstPersonFocusPos(pt);
             } else {
                 if (owner instanceof final AbstractClientPlayer player && entity.getData(LaunchedPlungerEntity.OTHER_PLUNGER).isEmpty()) {
-                    final PlayerRenderer playerrenderer = (PlayerRenderer) Minecraft.getInstance().getEntityRenderDispatcher()
-                            .getRenderer(player);
                     float headYDirection = Mth.lerp(pt, player.yHeadRotO, player.yHeadRot);
                     final float bodyDifference = Math.abs(headYDirection - player.getPreciseBodyRotation(pt)) / 50f;
                     final float headXDirection = Mth.lerp(pt, player.xRotO, player.getXRot());
@@ -224,7 +239,7 @@ public class LaunchedPlungerEntityRenderer extends EntityRenderer<LaunchedPlunge
             points.add(start.add(toTarget));
             points.add(start.add(toTarget));
 
-            renderRope(points, multiBufferSource, Minecraft.getInstance().level, poseStack);
+            renderRope(points, ropeBuffers, Minecraft.getInstance().level, poseStack);
         }
 
         final double distanceIncludingSublevels = pos.distanceTo(target);
@@ -278,9 +293,11 @@ public class LaunchedPlungerEntityRenderer extends EntityRenderer<LaunchedPlunge
     }
 
     public static void renderRope(final List<Vec3> positions, final MultiBufferSource multiBufferSource, final BlockAndTintGetter level, final PoseStack poseStack) {
+        if (positions.size() < 2) return;
         final Vec3 first = positions.getFirst();
         final Vector3d origin = new Vector3d();
-        final Vec3 cameraPosition = Minecraft.getInstance().gameRenderer.getMainCamera().position();
+        final var activeCamera = Minecraft.getInstance().getEntityRenderDispatcher().camera;
+        final Vec3 cameraPosition = (activeCamera == null ? Minecraft.getInstance().gameRenderer.getMainCamera() : activeCamera).position();
 
         final RenderType renderType = SimRenderTypes.rope();
         final VertexConsumer builder = multiBufferSource.getBuffer(renderType);
@@ -292,6 +309,9 @@ public class LaunchedPlungerEntityRenderer extends EntityRenderer<LaunchedPlunge
 
         final List<Vec3> splinePoints = CatmulRomSpline.generateSpline(CABLE_POINTS, 4);
 
+        if (splinePoints.size() > 1) {
+            var a = splinePoints.getFirst(); calculateOrientation(ORIENTATION, a.x, a.y, a.z, splinePoints.get(1));
+        }
         final int color = 0xFFFFFFFF;
         final float constantRadius = (2f / 16.0f) / 2.0f;
         final float u = 2f / 16F;
@@ -398,13 +418,9 @@ public class LaunchedPlungerEntityRenderer extends EntityRenderer<LaunchedPlunge
         final double dx = nextPoint.x - x;
         final double dy = nextPoint.y - y;
         final double dz = nextPoint.z - z;
+        if (dx*dx+dy*dy+dz*dz < 1e-12) { store.set(ORIENTATION); return; }
         final float factor = 0;//(float) Mth.smoothstep(1.0-Mth.clamp(8*Math.sqrt(dx * dx + dz * dz), 0.0, 1.0));
         store.identity().rotateAxis((float) Math.atan2(dx, dz), 0, 1, 0).rotateAxis((float) (Math.acos(dy / Math.sqrt(dx * dx + dy * dy + dz * dz)) - Math.PI / 2.0), 1, 0, 0).slerp(dy < 0 ? POSITIVE_Y : NEGATIVE_Y, factor);
-    }
-
-    @Override
-    public Identifier getTextureLocation(final LaunchedPlungerEntity entity) {
-        return Identifier.withDefaultNamespace("missing");
     }
 
     @Override

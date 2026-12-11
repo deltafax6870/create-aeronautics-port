@@ -8,8 +8,8 @@ import net.minecraft.world.item.crafting.RecipeType;
 
 public class NeoForgeSimItemService implements SimItemService {
 
-    public int getBurnTime(final ItemStack stack) {
-        return stack.getBurnTime(RecipeType.SMELTING);
+    public int getBurnTime(final ItemStack stack, final net.minecraft.world.level.Level level) {
+        return level == null ? 0 : stack.getBurnTime(RecipeType.SMELTING, level.fuelValues());
     }
 
     @Override

@@ -13,6 +13,18 @@ dependencies {
     // Remaining optional integration signatures are compile-only inputs.
     compileOnly fileTree(dir: '.local-deps/bootstrap', include: ['*.jar'], exclude: ['sable-companion-common-1.21.1-1.6.0.jar', 'sable-neoforge-*.jar', 'dev.ryanhcode.sable.sable-sable_rapier-*.jar', 'veil-neoforge-*.jar'])
 }
+// Sodium distributes its implementation as a nested mod; the outer launcher JAR is not a compiler API.
+def sodiumWrapper = layout.projectDirectory.file('.local-deps/sodium-neoforge-0.9.2+mc26.1.2.jar')
+def sodiumModule = tasks.register('extractSodiumCompileModule', Copy) {
+    from(providers.provider { zipTree(sodiumWrapper.asFile) })
+    include 'META-INF/jarjar/net.caffeinemc.sodium-neoforge-0.9.2+mc26.1.2-mod.jar'
+    eachFile { details -> details.path = details.name }
+    includeEmptyDirs = false
+    into layout.buildDirectory.dir('derived-sodium-module')
+}
+dependencies {
+    compileOnly files(layout.buildDirectory.file('derived-sodium-module/net.caffeinemc.sodium-neoforge-0.9.2+mc26.1.2-mod.jar')).builtBy(sodiumModule)
+}
 tasks.withType(JavaCompile).configureEach {
     options.compilerArgs.addAll(['-Xmaxerrs', '10000', '-Xmaxwarns', '20'])
 }
@@ -74,6 +86,15 @@ if (providers.gradleProperty('portInventoryRuntimeCheck').isPresent()) {
         setSrcDirs(['../simulated/common/src/main/java', 'src/portChecks/java', 'src/inventoryRuntime/java'])
         include '**/multiloader/inventory/*.java', '**/port/SimNbt.java', 'portchecks/InventoryChecks.java', 'portchecks/inventory/*.java'
     }
+    sourceSets.main.java.srcDir('../simulated/neoforge/src/main/java')
+        sourceSets.main.java {
+            include '**/multiloader/inventory/neoforge/NativeContainerHandler.java', '**/multiloader/inventory/neoforge/NativeItemHandlerView.java',
+                '**/multiloader/tanks/SingleTank.java', '**/multiloader/tanks/CFluidType.java', '**/multiloader/tanks/neoforge/SingleTankWrapper.java',
+                '**/multiloader/energy/SingleBattery.java', '**/multiloader/energy/SingleBatteryWrapper.java', '**/port/SimTransferJournals.java', '**/port/SimBlockEntityItems.java',
+                '**/service/SimFluidService.java', '**/service/ServiceUtil.java', '**/neoforge/service/NeoForgeSimFluidService.java',
+                '**/content/blocks/docking_connector/DockingConnectorBattery.java', '**/content/blocks/docking_connector/DockingConnectorSoloInventory.java',
+                '**/content/blocks/docking_connector/DockingConnectorDuoInventory.java'
+        }
     sourceSets.main.resources.setSrcDirs(['src/inventoryRuntime/resources'])
     neoForge {
         mods { inventory_runtime_checks { sourceSet(sourceSets.main) } }
@@ -86,6 +107,12 @@ if (providers.gradleProperty('portInventoryRuntimeCheck').isPresent()) {
             }
         }
     }
+    if (providers.gradleProperty('portTransferCheck').isPresent()) {
+        tasks.named('processResources') {
+            from('../simulated/neoforge/src/main/resources') { include 'META-INF/services/dev.simulated_team.simulated.service.SimFluidService' }
+        }
+        neoForge.runs.inventoryRuntimeServer.jvmArguments.add('-Dsimulated.port.transferCheck=true')
+    }
     tasks.named('runInventoryRuntimeServer') {
         doFirst {
             def settingsFile = layout.projectDirectory.file('.local/inventory-runtime/server.properties').asFile
@@ -95,6 +122,10 @@ if (providers.gradleProperty('portInventoryRuntimeCheck').isPresent()) {
                 throw new GradleException('Inventory fixture requires an explicit loopback address and ephemeral port in its disposable server.properties.')
             }
             layout.projectDirectory.file('.local/inventory-runtime/inventory-checks-passed.txt').asFile.delete()
+        }
+        doLast {
+            if (!layout.projectDirectory.file('.local/inventory-runtime/inventory-checks-passed.txt').asFile.exists())
+                throw new GradleException('Isolated inventory/transfer runtime checks did not finish successfully.')
         }
     }
 }
@@ -177,5 +208,23 @@ tasks.register('verifyPresentation', JavaExec) {
     dependsOn 'compilePresentationChecks'
     classpath = files(layout.buildDirectory.dir('presentation-checks')) + sourceSets.main.compileClasspath
     mainClass = 'portchecks.PresentationChecks'
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+
+neoForge.runs.configureEach {
+    if (providers.gradleProperty('portFixtureRunId').isPresent())
+        jvmArguments.add('-Dportedmod.fixtureRun=' + providers.gradleProperty('portFixtureRunId').get())
+}
+
+tasks.register('compileGeometrySnapshotChecks', JavaCompile) {
+    source = files('../simulated/common/src/main/java/dev/simulated_team/simulated/port/SimGeometrySnapshot.java', '../simulated/common/src/main/java/dev/simulated_team/simulated/port/SimItemParts.java', 'src/portChecks/java/portchecks/GeometrySnapshotChecks.java', 'src/portChecks/java/dev/simulated_team/simulated/port/ItemPartPoseChecks.java')
+    classpath = sourceSets.main.compileClasspath
+    destinationDirectory = layout.buildDirectory.dir('geometry-snapshot-checks')
+    javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+tasks.register('verifyGeometrySnapshot', JavaExec) {
+    dependsOn 'compileGeometrySnapshotChecks'
+    classpath = files(layout.buildDirectory.dir('geometry-snapshot-checks')) + sourceSets.main.compileClasspath
+    mainClass = 'portchecks.GeometrySnapshotChecks'
     javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
 }

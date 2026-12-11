@@ -26,25 +26,24 @@ public final class PortableEngineDyeingRecipeMaker {
         final String group = "simulated.portable_engine.color";
         final ItemStack base = SimBlocks.PORTABLE_ENGINES.get(DyeColor.RED)
                 .asStack();
-        final Ingredient baseIngredient = Ingredient.of(base);
+        final Ingredient baseIngredient = Ingredient.of(base.getItem());
 
         return Arrays.stream(DyeColor.values())
                 .filter(dc -> dc != DyeColor.RED)
                 .map(color -> {
-                    final DyeItem dye = DyeItem.byColor(color);
-                    final ItemStack dyeStack = new ItemStack(dye);
-                    final TagKey<Item> colorTag = color.getTag();
-                    final Ingredient.Value dyeList = new Ingredient.ItemValue(dyeStack);
-                    final Ingredient.Value colorList = new Ingredient.TagValue(colorTag);
-                    final Stream<Ingredient.Value> colorIngredientStream = Stream.of(dyeList, colorList);
-                    final Ingredient colorIngredient = Ingredient.fromValues(colorIngredientStream);
-                    final NonNullList<Ingredient> inputs =
-                            NonNullList.of(Ingredient.EMPTY, baseIngredient, colorIngredient);
+                    var dyes = net.minecraft.core.registries.BuiltInRegistries.ITEM;
+                    var dye = dyes.getValue(net.minecraft.resources.Identifier.withDefaultNamespace(color.getSerializedName() + "_dye"));
+                    final Ingredient vanillaDye = Ingredient.of(dye);
+                    final Ingredient colorIngredient = dyes.get(color.getTag())
+                            .map(tag -> net.neoforged.neoforge.common.crafting.CompoundIngredient.of(vanillaDye, Ingredient.of(tag)))
+                            .orElse(vanillaDye);
+                    final java.util.List<Ingredient> inputs = java.util.List.of(baseIngredient, colorIngredient);
                     final Block coloredShulkerBox = SimBlocks.PORTABLE_ENGINES.get(color)
                             .get();
                     final ItemStack output = new ItemStack(coloredShulkerBox);
-                    final ShapelessRecipe recipe = new ShapelessRecipe(group, CraftingBookCategory.MISC, output, inputs);
-                    return new RecipeHolder<>(Simulated.path(group + "/" + color), recipe);
+                    final ShapelessRecipe recipe = new ShapelessRecipe(new net.minecraft.world.item.crafting.Recipe.CommonInfo(true),
+                            new CraftingRecipe.CraftingBookInfo(CraftingBookCategory.MISC, group), net.minecraft.world.item.ItemStackTemplate.fromNonEmptyStack(output), inputs);
+                    return new RecipeHolder<CraftingRecipe>(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.RECIPE, Simulated.path(group + "/" + color)), recipe);
                 });
     }
 

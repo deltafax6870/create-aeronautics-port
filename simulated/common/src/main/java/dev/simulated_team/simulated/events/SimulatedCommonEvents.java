@@ -149,7 +149,7 @@ public class SimulatedCommonEvents {
         SableEventPlatform.INSTANCE.onSubLevelContainerReady(SimulatedCommonEvents::onContainerReady);
     }
 
-    public static void modifyDefaultComponents(final BiConsumer<ItemLike, Consumer<DataComponentPatch.Builder>> modify) {
+    public static void modifyDefaultComponents(final BiConsumer<ItemLike, Consumer<net.minecraft.core.component.DataComponentMap.Builder>> modify) {
         final Identifier basePunchStrengthId = Simulated.path("base_punch_strength");
         final Identifier basePunchCooldownId = Simulated.path("base_punch_cooldown");
 

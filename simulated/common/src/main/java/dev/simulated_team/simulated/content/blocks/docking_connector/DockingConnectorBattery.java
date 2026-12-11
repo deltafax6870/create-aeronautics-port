@@ -17,6 +17,9 @@ public class DockingConnectorBattery extends SingleBattery {
         this.other = null;
     }
 
+    @Override
+    public SingleBattery insertionStorage() { return other; }
+
     protected int superReceiveEnergy(final int toReceive, final boolean simulate) {
         return super.receiveEnergy(toReceive, simulate);
     }

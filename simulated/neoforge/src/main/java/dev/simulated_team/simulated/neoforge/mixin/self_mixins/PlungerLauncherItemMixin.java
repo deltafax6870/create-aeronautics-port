@@ -26,9 +26,4 @@ public abstract class PlungerLauncherItemMixin extends Item {
     }
 
 
-    @Override
-    @OnlyIn(Dist.CLIENT)
-    public void initializeClient(final Consumer<IClientItemExtensions> consumer) {
-        consumer.accept(SimpleCustomRenderer.create(this, new PlungerLauncherItemRenderer()));
-    }
 }

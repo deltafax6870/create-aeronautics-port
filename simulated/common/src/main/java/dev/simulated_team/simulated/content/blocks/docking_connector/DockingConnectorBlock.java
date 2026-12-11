@@ -72,25 +72,18 @@ public class DockingConnectorBlock extends WrenchableDirectionalBlock implements
     }
 
     @Override
-    public void onRemove(final @NotNull BlockState state, final @NotNull Level level, final @NotNull BlockPos pos, final @NotNull BlockState newState, final boolean isMoving) {
-        final boolean blockChanged = !state.is(newState.getBlock());
-
-        // Remove the paired connector even if the block doesn't change
-        if (state.getValue(POWERED) && (blockChanged || state.getValue(FACING) != newState.getValue(FACING))) {
-            final BlockPos pairedConnectorPos = pos.relative(state.getValue(FACING));
-            if (level.getBlockState(pairedConnectorPos).is(SimBlocks.PAIRED_DOCKING_CONNECTOR)) {
-                level.removeBlock(pairedConnectorPos, isMoving);
-            }
-        }
-
-        if (blockChanged) {
-            level.getBlockEntity(pos, SimBlockEntityTypes.DOCKING_CONNECTOR.get()).ifPresent(connector -> Containers.dropContents(level, pos, connector.inventory));
-            super.onRemove(state, level, pos, newState, isMoving);
+    public void onPlace(final BlockState state, final Level level, final BlockPos pos, final BlockState oldState, final boolean isMoving) {
+        super.onPlace(state, level, pos, oldState, isMoving);
+        // Native onPlace also runs for property changes; block removal is handled by the block entity.
+        if (!level.isClientSide() && oldState.is(this) && oldState.getValue(POWERED)
+                && oldState.getValue(FACING) != state.getValue(FACING)) {
+            var paired = pos.relative(oldState.getValue(FACING));
+            if (level.getBlockState(paired).is(SimBlocks.PAIRED_DOCKING_CONNECTOR)) level.removeBlock(paired, isMoving);
         }
     }
 
     @Override
-    public void neighborChanged(final @NotNull BlockState state, final Level level, final @NotNull BlockPos pos, final @NotNull Block block, final @NotNull BlockPos fromPos, final boolean isMoving) {
+    public void neighborChanged(final @NotNull BlockState state, final Level level, final @NotNull BlockPos pos, final @NotNull Block block, final net.minecraft.world.level.redstone.Orientation orientation, final boolean isMoving) {
         if (level.isClientSide()) {
             return;
         }
@@ -135,10 +128,10 @@ public class DockingConnectorBlock extends WrenchableDirectionalBlock implements
     }
 
     @Override
-    public int getAnalogOutputSignal(final BlockState pState, final Level pLevel, final BlockPos pPos) {
+    public int getAnalogOutputSignal(final BlockState pState, final Level pLevel, final BlockPos pPos, final net.minecraft.core.Direction direction) {
         final DockingConnectorBlockEntity be = this.getBlockEntity(pLevel, pPos);
 
-        if (!be.isExtended())
+        if (be == null || !be.isExtended())
             return 0;
 
         if (be.hasOtherConnector())

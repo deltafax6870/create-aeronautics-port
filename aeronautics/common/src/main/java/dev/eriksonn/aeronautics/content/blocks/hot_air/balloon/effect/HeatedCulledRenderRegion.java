@@ -12,7 +12,8 @@ import dev.ryanhcode.sable.render.region.SimpleCulledRenderRegionBuilder;
 import dev.ryanhcode.sable.sublevel.ClientSubLevel;
 import dev.ryanhcode.sable.util.LevelAccelerator;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.ShaderInstance;
+import foundry.veil.api.client.render.VeilRenderSystem;
+import foundry.veil.api.client.render.vertex.VertexArray;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
@@ -26,7 +27,7 @@ import java.util.List;
 public class HeatedCulledRenderRegion implements NativeResource {
     private Balloon balloon;
     private boolean built = false;
-    private VertexBuffer buffer;
+    private VertexArray buffer;
     private Vec3 origin;
     private final LevelAccelerator accelerator;
 
@@ -35,7 +36,7 @@ public class HeatedCulledRenderRegion implements NativeResource {
         this.balloon = balloon;
     }
 
-    public void render(final Matrix4f modelView, final Matrix4f projectionMatrix) {
+    public void render(final Matrix4f modelView, final Matrix4f projectionMatrix, final float brightness, final float alpha) {
         if (!this.built) {
             this.build();
         }
@@ -45,8 +46,9 @@ public class HeatedCulledRenderRegion implements NativeResource {
         }
 
 
-        final ShaderInstance shader = RenderSystem.getShader();
-        assert shader != null;
+        final var program = VeilRenderSystem.getShader();
+        if (program == null) throw new IllegalStateException("Balloon overlay shader is not selected");
+        final var shader = program.toShaderInstance();
 
         final Minecraft client = Minecraft.getInstance();
         final ClientSubLevel subLevel = Sable.HELPER.getContainingClient(this.origin);
@@ -68,12 +70,12 @@ public class HeatedCulledRenderRegion implements NativeResource {
                 .rotate(globalOrientation);
 
         shader.setDefaultUniforms(VertexFormat.Mode.QUADS, modelViewMatrix, projectionMatrix, client.getWindow());
+        var color = shader.getUniform("ColorModulator");
+        if (color != null) color.set(brightness, brightness, brightness, alpha);
         shader.apply();
 
         this.buffer.bind();
-        this.buffer.draw();
-
-        VertexBuffer.unbind();
+        try { this.buffer.draw(); } finally { VertexArray.unbind(); }
     }
 
     public void build() {
@@ -118,9 +120,9 @@ public class HeatedCulledRenderRegion implements NativeResource {
         final MeshData builtData = bufferBuilder.build();
 
         if (builtData != null) {
-            this.buffer = new VertexBuffer(VertexBuffer.Usage.STATIC);
-            this.buffer.bind();
-            this.buffer.upload(builtData);
+            this.buffer = VertexArray.create();
+            try { this.buffer.upload(builtData, VertexArray.DrawUsage.STATIC); }
+            catch (Throwable failure) { this.buffer.free(); this.buffer = null; throw failure; }
         } else {
             this.buffer = null;
         }
@@ -143,7 +145,8 @@ public class HeatedCulledRenderRegion implements NativeResource {
     @Override
     public void free() {
         if (this.built && this.buffer != null) {
-            this.buffer.close();
+            this.buffer.free();
+            this.buffer = null;
         }
     }
 }

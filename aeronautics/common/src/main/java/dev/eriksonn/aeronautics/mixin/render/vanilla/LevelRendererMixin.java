@@ -40,7 +40,7 @@ public class LevelRendererMixin {
                 time.set(ticks + pt);
             }
 
-            LevititeShaderManager.prepareShaderForWorld(shaderinstance, x, y, z);
+            LevititeShaderManager.prepareShaderForWorld(shaderinstance::getUniform, x, y, z);
         }
     }
 
@@ -48,7 +48,7 @@ public class LevelRendererMixin {
     public void aeronautics$cleanupLevititeShaders(RenderType renderType, double x, double y, double z, Matrix4f frustrumMatrix, Matrix4f projectionMatrix, CallbackInfo ci, @Local ShaderInstance shaderinstance) {
         if (renderType == AeroRenderTypes.levitite()) {
             // reset back to world once rendering is done, for safety
-            LevititeShaderManager.prepareShaderForWorld(shaderinstance, x, y, z);
+            LevititeShaderManager.prepareShaderForWorld(shaderinstance::getUniform, x, y, z);
         }
     }
 

@@ -13,6 +13,9 @@ public class SingleBattery {
         this.throughput = throughput;
     }
 
+    /** Physical destination for routed insertion; null means the connector is disconnected. */
+    public SingleBattery insertionStorage() { return this; }
+
     public int getEnergy() {
         return this.energy;
     }

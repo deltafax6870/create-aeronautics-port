@@ -157,7 +157,7 @@ public class SimNeoForgeCommonEvents {
 
 		@SubscribeEvent
 		public static void modifyDefaultComponents(final ModifyDefaultComponentsEvent event) {
-			SimulatedCommonEvents.modifyDefaultComponents(event::modify);
+			SimulatedCommonEvents.modifyDefaultComponents((item, update) -> event.modify(item, builder -> update.accept(builder)));
 		}
 
 		@SubscribeEvent
@@ -194,18 +194,18 @@ public class SimNeoForgeCommonEvents {
 		@SubscribeEvent
 		public static void registerCapabilities(final RegisterCapabilitiesEvent event) {
 			for (final NeoForgeSimInventoryService.InventoryGetterHolder<? extends BlockEntity> getter : NeoForgeSimInventoryService.inventoryGetters) {
-				event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, getter.type(), (be, dir) -> {
+				event.registerBlockEntity(Capabilities.Item.BLOCK, getter.type(), (be, dir) -> {
 					final AbstractContainer container = getter.castBlockEntityAndGetInv(be, dir);
 					if (container == null) {
 						return null;
 					}
 
-					return new ContainerWrapper<>(container);
+					return dev.simulated_team.simulated.multiloader.inventory.neoforge.NativeContainerHandler.of(container);
 				});
 			}
 
 			for (final NeoForgeSimInventoryService.TankGetterHolder<? extends BlockEntity> getter : NeoForgeSimInventoryService.fluidTankGetters) {
-				event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, getter.type(), (be, dir) -> {
+				event.registerBlockEntity(Capabilities.Fluid.BLOCK, getter.type(), (be, dir) -> {
 					final SingleTank container = getter.castBlockEntityAndGetInv(be, dir);
 					if (container == null) {
 						return null;
@@ -216,7 +216,7 @@ public class SimNeoForgeCommonEvents {
 			}
 
 			for (final NeoForgeSimInventoryService.EnergyGetterHolder<? extends BlockEntity> getter : NeoForgeSimInventoryService.energyGetters) {
-				event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, getter.type(), (be, dir) -> {
+				event.registerBlockEntity(Capabilities.Energy.BLOCK, getter.type(), (be, dir) -> {
 					final SingleBattery battery = getter.castBlockEntityAndGetInv(be, dir);
 					if (battery == null) {
 						return null;

@@ -166,6 +166,14 @@ public interface AbstractContainer extends NBTSerializable, Container {
     @Override
     void setItem(int slot, @NotNull ItemStack stack);
 
+    /** Physical slot views let native transfer adapters share journals across routed inventories. */
+    default ContainerSlot getStorageSlot(int index) {
+        var slots = getInventoryAsList();
+        return index >= 0 && index < slots.size() ? slots.get(index) : ContainerSlot.EMPTY;
+    }
+    default ContainerSlot getInsertionSlot(int index) { return getStorageSlot(index); }
+    default ContainerSlot getExtractionSlot(int index) { return getStorageSlot(index); }
+
     List<ContainerSlot> getInventoryAsList();
 
     Set<ContainerSlot> getPopulatedSlots();

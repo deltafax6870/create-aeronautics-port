@@ -16,10 +16,15 @@ public class DockingConnectorDuoInventory implements AbstractContainer {
     private final DockingConnectorSoloInventory ourInventory;
     private final DockingConnectorSoloInventory theirInventory;
 
-    public DockingConnectorDuoInventory(final DockingConnectorBlockEntity ourConnector, final DockingConnectorBlockEntity theirConnector) {
-        this.ourInventory = ourConnector.inventory;
-        this.theirInventory = theirConnector.inventory;
+    public DockingConnectorDuoInventory(DockingConnectorSoloInventory ours, DockingConnectorSoloInventory theirs) {
+        this.ourInventory = ours;
+        this.theirInventory = theirs;
     }
+    @Override public ContainerSlot getStorageSlot(int index) {
+        return switch(index) { case 0 -> theirInventory.slot; case 1 -> ourInventory.slot; default -> ContainerSlot.EMPTY; };
+    }
+    @Override public ContainerSlot getInsertionSlot(int index) { return index == 0 ? theirInventory.slot : ContainerSlot.EMPTY; }
+    @Override public ContainerSlot getExtractionSlot(int index) { return index == 1 ? ourInventory.slot : ContainerSlot.EMPTY; }
 
     @Override
     public int insertGeneral(final ItemInfoWrapper info, final int amountToInsert, final boolean simulate) {

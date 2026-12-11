@@ -94,8 +94,8 @@ public class ClientBalloonEffectRenderer {
         overlayFbo.bind(false);
         overlayFbo.clear(0.0f, 0.0f, 0.0f, 0.0f, GL30.GL_COLOR_BUFFER_BIT | GL30.GL_DEPTH_BUFFER_BIT);
 
-        RenderSystem.setShaderTexture(0, SIDE_TEXTURE);
-        RenderSystem.setShaderTexture(1, TOP_TEXTURE);
+        shader.toShaderInstance().setSampler("Sampler0", Minecraft.getInstance().getTextureManager().getTexture(SIDE_TEXTURE));
+        shader.toShaderInstance().setSampler("Sampler1", Minecraft.getInstance().getTextureManager().getTexture(TOP_TEXTURE));
         GlStateManager._enableCull();
         GlStateManager._depthMask(true);
         GlStateManager._enableDepthTest();
@@ -103,8 +103,8 @@ public class ClientBalloonEffectRenderer {
         GL30.glCullFace(GL11.GL_FRONT);
 
         // Polygon offset to be before blocks
-        RenderSystem.polygonOffset(-0.5F, -30.0F);
-        RenderSystem.enablePolygonOffset();
+        GL11.glPolygonOffset(-0.5F, -30.0F);
+        GL11.glEnable(GL11.GL_POLYGON_OFFSET_FILL);
 
         final float scrollAmount = (renderTick + partialTicks) / -20.0f;
 
@@ -115,7 +115,6 @@ public class ClientBalloonEffectRenderer {
 
         final float brightness = 0.85f;
         final float alpha = 1.0f;
-        RenderSystem.setShaderColor(brightness, brightness, brightness, alpha);
 
         final Matrix4f modelViewMat = new Matrix4f(frustumMatrix);
         final Matrix4f projMat = new Matrix4f(projectionMatrix);
@@ -140,14 +139,13 @@ public class ClientBalloonEffectRenderer {
             filledPercent = Mth.clamp(filledPercent, 0.0f, 1.0f);
             yCutoffUniform.setFloat((1.0f - filledPercent) * (balloon.getHeight() + 1.0f));
 
-            renderRegion.render(modelViewMat, projMat);
+            renderRegion.render(modelViewMat, projMat, brightness, alpha);
         }
 
         // Cleanup render state
-        RenderSystem.polygonOffset(0.0F, 0.0F);
-        RenderSystem.disablePolygonOffset();
+        GL11.glPolygonOffset(0.0F, 0.0F);
+        GL11.glDisable(GL11.GL_POLYGON_OFFSET_FILL);
         GL30.glCullFace(GL11.GL_BACK);
-        RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f);
         AdvancedFbo.unbind();
 
         applyHeatingToScreen();

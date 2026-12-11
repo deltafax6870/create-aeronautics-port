@@ -17,6 +17,9 @@ public class SingleTank {
         this.capacity = SimFluidService.INSTANCE.mbToLoaderUnits(capacity);
     }
 
+    /** Physical store changed by insertion, for rollback journals of routed connectors. */
+    public @Nullable SingleTank insertionStorage() { return this; }
+
     // helper methods
     public static long calculateInsert(final SingleTank tank, final CFluidType insertedType, final long maxAmount) {
         if (insertedType.equals(tank.type) || tank.type.isBlank()) {
@@ -90,7 +93,7 @@ public class SingleTank {
     }
 
     public void read(final CompoundTag tag) {
-        this.amount = tag.getIntOr("Amount", 0);
+        this.amount = Math.clamp(tag.getLongOr("Amount", 0L), 0L, this.capacity);
         this.type = CFluidType.read(tag.getCompoundOrEmpty("Variant"));
     }
 

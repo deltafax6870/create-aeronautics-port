@@ -33,6 +33,25 @@ public final class SimGui {
             x0, y0, x1, y1, u0, u1, v0, v1, topLeft, graphics.peekScissorStack());
         graphics.submitGuiElementRenderState(new Gradient(base, topLeft, bottomLeft, bottomRight, topRight));
     }
+    public static void tooltip(GuiGraphicsExtractor graphics, net.minecraft.client.gui.Font font,
+            java.util.List<net.minecraft.network.chat.FormattedText> text, int mouseX, int mouseY,
+            int background, int borderTop, int borderBottom) {
+        if (text.isEmpty()) return;
+        var lines = new java.util.ArrayList<net.minecraft.util.FormattedCharSequence>();
+        for (var line : text) lines.addAll(font.split(line, Math.max(32, graphics.guiWidth() / 2)));
+        int width = 0; for (var line : lines) width = Math.max(width, font.width(line));
+        int height = Math.max(font.lineHeight, lines.size() * (font.lineHeight + 1) - 1);
+        var position = net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner.INSTANCE.positionTooltip(
+                graphics.guiWidth(), graphics.guiHeight(), mouseX, mouseY, width, height);
+        int x = position.x(), y = position.y();
+        graphics.nextStratum();
+        graphics.fill(x - 3, y - 3, x + width + 3, y + height + 3, background);
+        graphics.fillGradient(x - 3, y - 3, x - 2, y + height + 3, borderTop, borderBottom);
+        graphics.fillGradient(x + width + 2, y - 3, x + width + 3, y + height + 3, borderTop, borderBottom);
+        graphics.fill(x - 3, y - 3, x + width + 3, y - 2, borderTop);
+        graphics.fill(x - 3, y + height + 2, x + width + 3, y + height + 3, borderBottom);
+        for (var line : lines) { graphics.text(font, line, x, y, -1, true); y += font.lineHeight + 1; }
+    }
     private record Gradient(BlitRenderState base, int topLeft, int bottomLeft, int bottomRight, int topRight) implements GuiElementRenderState {
         @Override public RenderPipeline pipeline() { return base.pipeline(); }
         @Override public TextureSetup textureSetup() { return base.textureSetup(); }

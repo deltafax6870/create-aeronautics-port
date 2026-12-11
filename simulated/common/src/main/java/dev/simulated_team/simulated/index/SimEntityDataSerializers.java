@@ -7,30 +7,14 @@ import net.minecraft.network.syncher.EntityDataSerializer;
 import net.minecraft.world.phys.Vec3;
 
 public class SimEntityDataSerializers {
+    public static final EntityDataSerializer<java.util.Optional<java.util.UUID>> OPTIONAL_UUID = EntityDataSerializer.forValueType(
+            net.minecraft.core.UUIDUtil.STREAM_CODEC.apply(net.minecraft.network.codec.ByteBufCodecs::optional));
 
-    public static final EntityDataSerializer<Vec3> VEC3 = new EntityDataSerializer<>() {
-        @Override
-        public StreamCodec<? super RegistryFriendlyByteBuf, Vec3> codec() {
-            return new StreamCodec<>() {
-                @Override
-                public Vec3 decode(final RegistryFriendlyByteBuf object) {
-                    return object.readVec3();
-                }
 
-                @Override
-                public void encode(final RegistryFriendlyByteBuf object, final Vec3 object2) {
-                    object.writeVec3(object2);
-                }
-            };
-        }
-
-        @Override
-        public Vec3 copy(final Vec3 object) {
-            return new Vec3(object.x, object.y, object.z);
-        }
-    };
+    public static final EntityDataSerializer<Vec3> VEC3 = EntityDataSerializer.forValueType(Vec3.STREAM_CODEC);
 
     public static void register() {
         SimEntityDataSerialization.INSTANCE.registerDataSerializer("vec3", VEC3);
+        SimEntityDataSerialization.INSTANCE.registerDataSerializer("optional_uuid", OPTIONAL_UUID);
     }
 }

@@ -14,11 +14,11 @@ public class NeoForgeSimFluidService implements SimFluidService {
 
     @Override
     public Fluid getFluidInItem(final ItemStack stack) {
-        final IFluidHandlerItem handler = stack.getCapability(Capabilities.FluidHandler.ITEM);
-        if(handler != null) {
-            final FluidStack fluid = handler.getFluidInTank(0);
-            if(!fluid.isEmpty()) {
-                return fluid.getFluid();
+        var handler = net.neoforged.neoforge.transfer.access.ItemAccess.forStack(stack).getCapability(Capabilities.Fluid.ITEM);
+        if (handler != null) {
+            for (int i = 0; i < handler.size(); i++) {
+                var fluid = handler.getResource(i);
+                if (!fluid.isEmpty() && handler.getAmountAsLong(i) > 0) return fluid.getFluid();
             }
         }
         return null;

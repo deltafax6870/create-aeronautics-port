@@ -45,14 +45,12 @@ public class SimulatedCreativeTab {
 	private static final IntList SECTION_ITEM_COUNTS = new IntArrayList();
 
 	public static void renderBanners(final CreativeModeInventoryScreen screen, final GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-		final PoseStack ps = graphics.pose();
-		ps.pushPose();
+		final var ps = graphics.pose();
+		ps.pushMatrix();
 
-		GlStateManager._enableDepthTest();
-		RenderSystem.setShaderColor(1, 1, 1, 1);
 		int left = ((CreativeModeInventoryScreenAccessor) screen).getLeftPos() + 8;
 		int top = ((CreativeModeInventoryScreenAccessor) screen).getTopPos() + 17;
-		ps.translate(left, top, 0);
+		ps.translate(left, top);
 
 		final List<SimulatedSection> sections = SimResourceManagers.SIMULATED_SECTION.sortedEntries();
 
@@ -79,7 +77,7 @@ public class SimulatedCreativeTab {
 				setPlaying(bannerTexture, isHovering);
 			}
 
-			graphics.blitSprite(bannerTexture, x, y, w, h);
+			graphics.blitSprite(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, bannerTexture, x, y, w, h);
 
 			Component text = section.title().text();
 			int textWidth = font.width(text);
@@ -92,8 +90,7 @@ public class SimulatedCreativeTab {
 					.orElse(light.darken(0.2f, new Color()));
 			drawAuraText(graphics, text, dark.argb(), light.argb(), x + 5, y + 5);
 		}
-		ps.popPose();
-		GlStateManager._disableDepthTest();
+		ps.popMatrix();
 	}
 
 	public static void drawAuraText(GuiGraphicsExtractor graphics, Component text, int color1, int color2, int x, int y) {
@@ -103,29 +100,10 @@ public class SimulatedCreativeTab {
 
 		graphics.text(font, text, x, y, dev.simulated_team.simulated.port.SimGui.textColor(color1), true);
 
-		PoseStack ps = graphics.pose();
-		ps.pushPose();
-		ps.translate(0, 0, 1);
-		Matrix4f pose = ps.last().copy().pose();
-		Vector3f position = pose.transformPosition(new Vector3f(x, y, 0));
-		Vector3f corner = pose.transformPosition(new Vector3f(x + font.width(text), y + font.lineHeight / 1.8f, 0));
+        graphics.enableScissor(x, y, x + font.width(text), y + (int)(font.lineHeight / 1.8f));
+        try { graphics.text(font, text, x, y, dev.simulated_team.simulated.port.SimGui.textColor(color2), false); }
+        finally { graphics.disableScissor(); }
 
-		position.mul(scale);
-		corner.mul(scale);
-		int height = (int) (corner.y - position.y);
-		int width = (int) (corner.x - position.x);
-		RenderSystem.enableScissor(
-				(int) position.x,
-				window.getHeight() - (int) position.y - height,
-				width,
-				height
-		);
-
-		graphics.text(font, text, x, y, dev.simulated_team.simulated.port.SimGui.textColor(color2), false);
-
-		RenderSystem.disableScissor();
-
-		ps.popPose();
 	}
 
 	public static void processItems(final Consumer<ItemStack> displayItems, final Consumer<ItemStack> searchItems) {

@@ -137,8 +137,8 @@ public class GustEntity extends Entity implements IEntityWithComplexSpawn {
     }
 
     @Override
-    protected @NotNull AABB makeBoundingBox() {
-        final AABB boundingBox = this.getDimensions(this.getPose()).makeBoundingBox(this.position());
+    protected @NotNull AABB makeBoundingBox(final Vec3 position) {
+        final AABB boundingBox = this.getDimensions(this.getPose()).makeBoundingBox(position);
         return boundingBox.move(0, -boundingBox.getYsize() / 2.0, 0);
     }
 
@@ -148,13 +148,15 @@ public class GustEntity extends Entity implements IEntityWithComplexSpawn {
     }
 
     @Override
-    protected void readAdditionalSaveData(final CompoundTag compoundTag) {
-        compoundTag.put("GustOrientation", SableNBTUtils.writeQuaternion(this.orientation));
+    protected void readAdditionalSaveData(final net.minecraft.world.level.storage.ValueInput input) {
+        input.read("GustOrientation", CompoundTag.CODEC).ifPresent(tag -> {
+            var loaded = SableNBTUtils.readQuaternion(tag);
+            if (loaded.isFinite() && loaded.lengthSquared() > 1e-12) this.orientation.set(loaded.normalize());
+        });
     }
-
     @Override
-    protected void addAdditionalSaveData(final @NotNull CompoundTag compoundTag) {
-        this.orientation.set(SableNBTUtils.readQuaternion(compoundTag));
+    protected void addAdditionalSaveData(final net.minecraft.world.level.storage.ValueOutput output) {
+        output.store("GustOrientation", CompoundTag.CODEC, SableNBTUtils.writeQuaternion(this.orientation));
     }
 
     @Override

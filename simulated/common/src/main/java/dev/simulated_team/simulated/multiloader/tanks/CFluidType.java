@@ -2,7 +2,8 @@ package dev.simulated_team.simulated.multiloader.tanks;
 
 import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.DataResult;
-import dev.simulated_team.simulated.Simulated;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
@@ -16,6 +17,7 @@ import net.minecraft.world.level.material.Fluids;
  * A loader-independent representation of a fluid
  */
 public record CFluidType(Fluid fluid, DataComponentPatch data) {
+    private static final Logger LOGGER = LoggerFactory.getLogger("Simulated");
     public boolean isBlank() {
         return this.equals(BLANK);
     }
@@ -28,7 +30,7 @@ public record CFluidType(Fluid fluid, DataComponentPatch data) {
 
         final DataResult<Tag> result = DataComponentPatch.CODEC.encodeStart(NbtOps.INSTANCE, this.data);
         if (result.isError()) {
-            Simulated.LOGGER.warn(result.error().get().message());
+            LOGGER.warn(result.error().get().message());
         } else {
             tag.put("data", result.result().get());
         }
@@ -37,12 +39,13 @@ public record CFluidType(Fluid fluid, DataComponentPatch data) {
     }
 
     public static CFluidType read(final CompoundTag tag) {
-        final Fluid fluid = BuiltInRegistries.FLUID.get(Identifier.parse(tag.getStringOr("Fluid", "")));
+        final Identifier fluidId = Identifier.tryParse(tag.getStringOr("Fluid", "minecraft:empty"));
+        final Fluid fluid = fluidId == null ? Fluids.EMPTY : BuiltInRegistries.FLUID.getValue(fluidId);
         DataComponentPatch data = DataComponentPatch.EMPTY;
         if (tag.contains("data")) {
             final DataResult<Pair<DataComponentPatch, Tag>> result = DataComponentPatch.CODEC.decode(NbtOps.INSTANCE, tag.getCompoundOrEmpty("data"));
             if (result.isError()) {
-                Simulated.LOGGER.warn(result.error().get().message());
+                LOGGER.warn(result.error().get().message());
             } else {
                 data = result.result().get().getFirst();
             }

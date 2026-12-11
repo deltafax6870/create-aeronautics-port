@@ -4,7 +4,7 @@ Target: Minecraft 26.1.2, NeoForge 26.1.2.122, Java 25.
 
 This directory currently provides a **diagnostic source build** for the upstream Simulated, Aeronautics and Offroad modules. It is unfinished and has no runnable port JAR.
 
-The diagnostic classpath uses current Create Adapted, Catnip, Flywheel, Ponder and Registrate APIs, alongside the native 26.1.2 Sable, Sable Companion and Veil artifacts built in sibling projects. The complete Aeronautics, Simulated and Offroad sources still have compile errors; the latest full compilation reported 601 errors before subsequent fixes. Packaging remains disabled until compilation and runtime verification pass. Existing legacy Create datagen compatibility classes also require replacement with functional native generation; a successful diagnostic compile alone will not establish a runnable port.
+The diagnostic classpath uses current Create Adapted, Catnip, Flywheel, Ponder and Registrate APIs, alongside the native 26.1.2 Sable, Sable Companion and Veil artifacts built in sibling projects. The complete Aeronautics, Simulated and Offroad sources still have compile errors; the initial full compilation reported 601 errors; the latest recorded compilation reports 295 remaining errors. Packaging remains disabled until compilation and runtime verification pass. Existing legacy Create datagen compatibility classes also require replacement with functional native generation; a successful diagnostic compile alone will not establish a runnable port.
 
 ## Build
 
@@ -58,3 +58,18 @@ Rendering adapters preserve geometry for submission through the native collector
 The complete source build still fails. Remaining work includes GPU pipelines and world rendering, remaining screen and entity APIs, inventory APIs, data generation, platform integrations, and native Sable/Veil compatibility. Migrated rendering, particles, item components, and persistence still need end-to-end runtime validation. Dedicated-server, client and multiplayer validation must follow a successful complete runtime build.
 
 See `../licenses/UPSTREAM.md` for original creator and license links.
+
+
+## Additional native checks
+
+The isolated transfer profile passes 40 assertions covering actual NeoForge inventory/fluid/energy transactions, nested rollback, connected storage routing, component-sensitive item matching, and block-item custom-data/component transport. It uses the production adapters with the real loader in a disposable server:
+
+```sh
+./port-26.1.2/gradlew -p port-26.1.2 -PportInventoryRuntimeCheck -PportTransferCheck runInventoryRuntimeServer
+```
+
+The `verifyGeometrySnapshot` task passes 20 assertions against Minecraft's real deferred submission storage and seven assertions against native item pose stacks. It checks detached geometry data, frozen submission poses, attribute replay, world-aligned item parts, preserved anchors, and singular hidden-hand transforms. This is a targeted native-class check, not an end-to-end client test.
+
+The staff and launcher now have native item-model codecs and definitions. Procedural plunger geometry is extracted before submission. Offscreen diagrams use native submission queues, owned diagram lightmaps, explicit framebuffer views, and scoped projection/camera/fog/global state. These rendering paths compile but require complete-mod runtime validation.
+
+Sodium's implementation is nested inside its distribution JAR. The build derives the matching compiler module from that supplied JAR automatically into the build directory; do not replace the distribution JAR in a game installation with the extracted compiler input.

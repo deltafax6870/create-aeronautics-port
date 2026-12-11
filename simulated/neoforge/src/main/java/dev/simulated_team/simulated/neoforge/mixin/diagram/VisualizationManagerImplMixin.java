@@ -22,6 +22,8 @@ public class VisualizationManagerImplMixin implements VisualizationManagerExtens
         }
     }
 
+    @Override public boolean simulated$isDrawingDiagram() { return sable$drawingDiagram; }
+
     @Override
     public void sable$setDrawingDiagram(final boolean drawing) {
         sable$drawingDiagram = drawing;

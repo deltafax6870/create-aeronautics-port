@@ -3,9 +3,9 @@ package dev.simulated_team.simulated.content.items.plunger_launcher;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.simibubi.create.content.equipment.zapper.ShootableGadgetRenderHandler;
-import com.simibubi.create.foundation.item.render.CustomRenderedItemModel;
-import com.simibubi.create.foundation.item.render.CustomRenderedItemModelRenderer;
-import com.simibubi.create.foundation.item.render.PartialItemModelRenderer;
+import dev.simulated_team.simulated.port.SimCustomItemModel;
+import dev.simulated_team.simulated.port.SimAnimatedItemRenderer;
+import dev.simulated_team.simulated.port.SimItemParts;
 import com.simibubi.create.foundation.particle.AirParticleData;
 import dev.engine_room.flywheel.lib.transform.TransformStack;
 import dev.simulated_team.simulated.content.entities.launched_plunger.LaunchedPlungerEntity;
@@ -33,13 +33,17 @@ import org.joml.Matrix4f;
 import org.joml.Vector3d;
 import org.joml.Vector3f;
 
-public class PlungerLauncherItemRenderer extends CustomRenderedItemModelRenderer {
+public class PlungerLauncherItemRenderer extends SimAnimatedItemRenderer {
 
     public static final Vector3d focusPos = new Vector3d();
     public static final Matrix4f itemProjMat = new Matrix4f();
 
+    @Override protected void publishFocus(Vector3f point, org.joml.Matrix4fc projection) {
+        focusPos.set(point); itemProjMat.set(projection);
+    }
+
     @Override
-    protected void render(final ItemStack stack, final CustomRenderedItemModel model, final PartialItemModelRenderer renderer, final ItemDisplayContext transformType, final PoseStack ms, final MultiBufferSource buffer, final int light, final int overlay) {
+    protected void render(final ItemStack stack, final SimCustomItemModel model, final SimItemParts renderer, final ItemDisplayContext transformType, final PoseStack ms, final int light, final int overlay) {
         ms.scale(0.8f, 0.8f, 0.8f);
         ms.translate(0, 0, 0.15f);
         renderer.render(model.getOriginalModel(), light);
@@ -50,40 +54,33 @@ public class PlungerLauncherItemRenderer extends CustomRenderedItemModelRenderer
 
         final PlayerLaunchedPlungerExtension duck = (PlayerLaunchedPlungerExtension) player;
 
-        final LaunchedPlungerEntity plunger = duck.simulated$getLaunchedPlunger();
-        if (player.getCooldowns().getCooldownPercent(stack.getItem(), partialTicks) <= 0.6f || (plunger != null && plunger.getOther() == null)) {
-            if ((plunger == null || plunger.isRemoved() || plunger.getOther() != null) && player.getCooldowns().getCooldownPercent(stack.getItem(), partialTicks) <= 0.4f) {
-                this.renderPlunger(ms, buffer, light, true);
+        final LaunchedPlungerEntity plunger = duck == null ? null : duck.simulated$getLaunchedPlunger();
+        if ((player == null ? 0 : player.getCooldowns().getCooldownPercent(stack, partialTicks)) <= 0.6f || (plunger != null && plunger.getOther() == null)) {
+            if ((plunger == null || plunger.isRemoved() || plunger.getOther() != null) && (player == null ? 0 : player.getCooldowns().getCooldownPercent(stack, partialTicks)) <= 0.4f) {
+                this.renderPlunger(ms, renderer, stack, light, true);
             }
 
-            this.renderPlunger(ms, buffer, light, false);
+            this.renderPlunger(ms, renderer, stack, light, false);
         }
 
         ms.translate(2 / 16f, -1 / 16f, -5 / 16f);
         ms.translate(0, 0, 1 / 16f);
 
         if (transformType.firstPerson()) {
-            final Vector3f focusPoint = new Vector3f();
-            ms.last().pose().transformPosition(focusPoint);
-
-            itemProjMat.set(RenderSystem.getProjectionMatrix());
-            focusPos.set(focusPoint.x, focusPoint.y, focusPoint.z);
+            renderer.captureFocus();
         }
     }
 
-    private void renderPlunger(final PoseStack ms, final MultiBufferSource buffer, final int light, final boolean first) {
+    private void renderPlunger(final PoseStack ms, final SimItemParts renderer, final ItemStack stack, final int light, final boolean first) {
         ms.pushPose();
-        final SimBuffer body = dev.simulated_team.simulated.port.SimPartials.partial(SimPartialModels.LAUNCHED_PLUNGER_BODY, Blocks.AIR.defaultBlockState());
-        final SimBuffer spool = dev.simulated_team.simulated.port.SimPartials.partial(SimPartialModels.LAUNCHED_PLUNGER_SPOOL, Blocks.AIR.defaultBlockState());
-        final SimBuffer joint = dev.simulated_team.simulated.port.SimPartials.partial(SimPartialModels.LAUNCHED_PLUNGER_JOINT, Blocks.AIR.defaultBlockState());
 
         ms.translate(2 / 16f * (first ? -1 : 1), -1 / 16f, -5 / 16f);
 
         final DeltaTracker timer = Minecraft.getInstance().getDeltaTracker();
         final float partialTicks = timer.getGameTimeDeltaPartialTick(false);
 
-        final ItemCooldowns cooldowns = Minecraft.getInstance().player.getCooldowns();
-        final float cooldown = cooldowns.getCooldownPercent(SimItems.PLUNGER_LAUNCHER.asItem(), partialTicks);
+        final ItemCooldowns cooldowns = Minecraft.getInstance().player == null ? null : Minecraft.getInstance().player.getCooldowns();
+        final float cooldown = cooldowns == null ? 0 : cooldowns.getCooldownPercent(stack, partialTicks);
         if (cooldown > 0 && PlungerLauncherItem.reloadCooldown) {
             if (!first) {
                 float slideIn = Mth.clamp(Mth.map(cooldown, 0.3f, 0.6f, 0, 1), 0, 1);
@@ -96,11 +93,11 @@ public class PlungerLauncherItemRenderer extends CustomRenderedItemModelRenderer
             }
         }
 
-        body.light(light).renderInto(ms, buffer.getBuffer(net.minecraft.client.renderer.rendertype.RenderTypes.solidMovingBlock()));
-        joint.light(light).renderInto(ms, buffer.getBuffer(net.minecraft.client.renderer.rendertype.RenderTypes.solidMovingBlock()));
+        renderer.render(SimPartialModels.LAUNCHED_PLUNGER_BODY.get(), net.minecraft.client.renderer.rendertype.RenderTypes.solidMovingBlock(), light);
+        renderer.render(SimPartialModels.LAUNCHED_PLUNGER_JOINT.get(), net.minecraft.client.renderer.rendertype.RenderTypes.solidMovingBlock(), light);
 
         ms.translate(0, 0, 3 / 16f);
-        spool.light(light).renderInto(ms, buffer.getBuffer(net.minecraft.client.renderer.rendertype.RenderTypes.solidMovingBlock()));
+        renderer.render(SimPartialModels.LAUNCHED_PLUNGER_SPOOL.get(), net.minecraft.client.renderer.rendertype.RenderTypes.solidMovingBlock(), light);
         ms.popPose();
     }
 

@@ -3,9 +3,9 @@ package dev.simulated_team.simulated.content.physics_staff;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import com.simibubi.create.foundation.item.render.CustomRenderedItemModel;
-import com.simibubi.create.foundation.item.render.CustomRenderedItemModelRenderer;
-import com.simibubi.create.foundation.item.render.PartialItemModelRenderer;
+import dev.simulated_team.simulated.port.SimCustomItemModel;
+import dev.simulated_team.simulated.port.SimAnimatedItemRenderer;
+import dev.simulated_team.simulated.port.SimItemParts;
 import dev.ryanhcode.sable.companion.math.JOMLConversion;
 import dev.ryanhcode.sable.sublevel.ClientSubLevel;
 import dev.simulated_team.simulated.SimulatedClient;
@@ -31,7 +31,7 @@ import org.joml.*;
 import java.lang.Math;
 import java.util.UUID;
 
-public class PhysicsStaffItemRenderer extends CustomRenderedItemModelRenderer {
+public class PhysicsStaffItemRenderer extends SimAnimatedItemRenderer {
     private static final Vector3d focusPos = new Vector3d();
     private static final Matrix4f itemProjMat = new Matrix4f();
 
@@ -45,21 +45,25 @@ public class PhysicsStaffItemRenderer extends CustomRenderedItemModelRenderer {
         final Vector4f v4 = new Vector4f((float) focusPoint.x, (float) focusPoint.y, (float) focusPoint.z, 1.0f);
 
 
-        final Matrix4f actualProjMat = gameRenderer.getProjectionMatrix(gameRenderer.getFov(camera, AnimationTickHolder.getPartialTicks(), true));
+        final Matrix4f actualProjMat = dev.simulated_team.simulated.port.SimCameraProjection.projection(camera);
         actualProjMat.invert(new Matrix4f()).transform(v4);
         itemProjMat.transform(v4);
         focusPoint.set(v4.x, v4.y, v4.z);
         orientation.transform(focusPoint);
 
-        final double fov = gameRenderer.getFov(camera, pt, true);
+        final double fov = camera.getFov();
         focusPoint.mul(100 / fov);
 
         return JOMLConversion.toMojang(focusPoint);
     }
 
+    @Override protected void publishFocus(Vector3f point, Matrix4fc projection) {
+        focusPos.set(point); itemProjMat.set(projection);
+    }
+
     @Override
-    protected void render(final ItemStack stack, final CustomRenderedItemModel model, final PartialItemModelRenderer renderer, final ItemDisplayContext context, final PoseStack ms,
-                          final MultiBufferSource buffer, final int light, final int overlay) {
+    protected void render(final ItemStack stack, final SimCustomItemModel model, final SimItemParts renderer, final ItemDisplayContext context, final PoseStack ms,
+                          final int light, final int overlay) {
         float openAmount = 0;
         float cubeScale = 0;
         final PhysicsStaffClientHandler clientHandler = SimulatedClient.PHYSICS_STAFF_CLIENT_HANDLER;
@@ -113,7 +117,7 @@ public class PhysicsStaffItemRenderer extends CustomRenderedItemModelRenderer {
         }
 
 
-        renderer.render(model.getOriginalModel(), Sheets.cutoutBlockSheet(), light);
+        renderer.render(model.getOriginalModel(), Sheets.cutoutBlockItemSheet(), light);
 
         renderer.render(SimPartialModels.PHYSICS_STAFF_CORE.get(), SimRenderTypes.itemGlowingSolid(shadersActive), LightCoordsUtil.FULL_BRIGHT);
         renderer.render(SimPartialModels.PHYSICS_STAFF_CORE_GLOW.get(), SimRenderTypes.itemGlowingTranslucent(shadersActive), LightCoordsUtil.FULL_BRIGHT);
@@ -121,7 +125,7 @@ public class PhysicsStaffItemRenderer extends CustomRenderedItemModelRenderer {
 
         ms.pushPose();
         ms.translate(0, 6.5 / 16.0, 0);
-        renderer.render(SimPartialModels.PHYSICS_STAFF_RING.get(), Sheets.cutoutBlockSheet(), light);
+        renderer.render(SimPartialModels.PHYSICS_STAFF_RING.get(), Sheets.cutoutBlockItemSheet(), light);
         ms.popPose();
 
         ms.translate(0, 9 / 16.0, 0);
@@ -130,7 +134,7 @@ public class PhysicsStaffItemRenderer extends CustomRenderedItemModelRenderer {
             ms.mulPose(Axis.YP.rotationDegrees(i * 180));
             ms.translate(-3 / 16.0, 0, 0);
             ms.mulPose(Axis.ZP.rotationDegrees(openAmount * 20));
-            renderer.render(SimPartialModels.PHYSICS_STAFF_SIGMA.get(), Sheets.cutoutBlockSheet(), light);
+            renderer.render(SimPartialModels.PHYSICS_STAFF_SIGMA.get(), Sheets.cutoutBlockItemSheet(), light);
             ms.popPose();
         }
         ms.translate(0, 6 / 16.0, 0);
@@ -140,11 +144,7 @@ public class PhysicsStaffItemRenderer extends CustomRenderedItemModelRenderer {
                 clientHandler.lastCubeOrientation.set(clientHandler.getDragSession().dragOrientation());
             }
 
-            final Matrix4f m = new Matrix4f(ms.last().pose());
-            m.m30(0).m31(0).m32(0);
-            m.invert();
-            m.rotate(clientHandler.lastCubeOrientation);
-            ms.mulPose(m);
+            renderer.alignToWorld(clientHandler.lastCubeOrientation);
         }
 
         cubeScale = Mth.lerp(cubeScale, -0.05f, 1f);
@@ -154,19 +154,12 @@ public class PhysicsStaffItemRenderer extends CustomRenderedItemModelRenderer {
         renderer.render(SimPartialModels.PHYSICS_STAFF_INNER_CUBE.get(), SimRenderTypes.itemGlowingSolid(shadersActive), LightCoordsUtil.FULL_BRIGHT);
 
         if (context.firstPerson()) {
-            final Vector3f focusPoint = new Vector3f();
-            ms.last().pose().transformPosition(focusPoint);
-
-            itemProjMat.set(RenderSystem.getProjectionMatrix());
-            focusPos.set(focusPoint.x, focusPoint.y, focusPoint.z);
+            renderer.captureFocus();
         }
 
         ms.scale(1.2f, 1.2f, 1.2f);
         renderer.render(SimPartialModels.PHYSICS_STAFF_OUTER_CUBE.get(), SimRenderTypes.itemGlowingTranslucent(shadersActive), LightCoordsUtil.FULL_BRIGHT);
 
-        // Iris doesn't allow individual render types to be ended, so all batches must be ended for the translucent parts to draw correctly
-        if (Veil.IRIS && !shadersActive) {
-            Minecraft.getInstance().renderBuffers().bufferSource().endBatch();
-        }
+
     }
 }

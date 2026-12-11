@@ -1,0 +1,7 @@
+{
+  "model": {
+    "type": "simulated:animated_item",
+    "base": "simulated:item/plunger_launcher",
+    "renderer": "plunger_launcher"
+  }
+}

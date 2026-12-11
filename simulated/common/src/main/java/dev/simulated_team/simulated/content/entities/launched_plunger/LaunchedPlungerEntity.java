@@ -51,7 +51,7 @@ import java.util.UUID;
 
 public class LaunchedPlungerEntity extends ThrowableProjectile {
 
-    public static final EntityDataAccessor<Optional<UUID>> OTHER_PLUNGER = SynchedEntityData.defineId(LaunchedPlungerEntity.class, EntityDataSerializers.OPTIONAL_UUID);
+    public static final EntityDataAccessor<Optional<UUID>> OTHER_PLUNGER = SynchedEntityData.defineId(LaunchedPlungerEntity.class, SimEntityDataSerializers.OPTIONAL_UUID);
     public static final EntityDataAccessor<Integer> OTHER_PLUNGER_ID = SynchedEntityData.defineId(LaunchedPlungerEntity.class, EntityDataSerializers.INT);
 
     public static final EntityDataAccessor<Direction> PLUNGED_DIRECTION = SynchedEntityData.defineId(LaunchedPlungerEntity.class, EntityDataSerializers.DIRECTION);
@@ -298,8 +298,8 @@ public class LaunchedPlungerEntity extends ThrowableProjectile {
     }
 
     @Override
-    protected AABB makeBoundingBox() {
-        final AABB bb = this.getDimensions(this.getPose()).makeBoundingBox(this.position());
+    protected AABB makeBoundingBox(final Vec3 position) {
+        final AABB bb = this.getDimensions(this.getPose()).makeBoundingBox(position);
         return bb.move(0.0, -bb.getYsize() / 2.0, 0.0);
     }
 
@@ -483,10 +483,9 @@ public class LaunchedPlungerEntity extends ThrowableProjectile {
     }
 
     @Override
-    public void load(final CompoundTag compound) {
-        super.load(compound);
-        this.setOwner(null); // Sets the owner to null so that plungers without a pair will be removed when loaded
-        this.ownerUUID = null;
+    public void load(final net.minecraft.world.level.storage.ValueInput input) {
+        super.load(input);
+        this.setOwner((Entity)null); // Sets the owner to null so that plungers without a pair will be removed when loaded
     }
 
     public boolean isPlunged() {

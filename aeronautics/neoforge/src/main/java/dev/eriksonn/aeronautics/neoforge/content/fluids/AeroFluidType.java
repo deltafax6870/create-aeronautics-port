@@ -1,12 +1,13 @@
 package dev.eriksonn.aeronautics.neoforge.content.fluids;
 
-import com.mojang.blaze3d.shaders.FogShape;
+import net.minecraft.client.renderer.fog.FogData;
+import net.minecraft.client.renderer.fog.environment.FogEnvironment;
+import org.joml.Vector4f;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.tterrag.registrate.builders.FluidBuilder;
 import net.createmod.catnip.api.theme.Color;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.fog.FogRenderer;
 import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.neoforged.neoforge.fluids.FluidType;
@@ -40,33 +41,28 @@ public abstract class AeroFluidType extends FluidType implements IClientFluidTyp
 		AeroFluidType create(Properties properties, Identifier stillTexture, Identifier flowingTexture);
 	}
 
-	@Override
 	public @NotNull Identifier getStillTexture() {
 		return this.stillTexture;
 	}
 
-	@Override
 	public @NotNull Identifier getFlowingTexture() {
 		return this.flowingTexture;
 	}
 
 	@Override
-	public Vector3f modifyFogColor(Camera camera, float partialTick, ClientLevel level, int renderDistance, float darkenWorldAmount, Vector3f fluidFogColor) {
-		Vector3f customFogColor = this.getCustomFogColor();
-		return customFogColor == null ? fluidFogColor : customFogColor;
-	}
+    public void modifyFogColor(Camera camera, float partialTick, ClientLevel level, int renderDistance, float darkenWorldAmount, Vector4f fluidFogColor) {
+        Vector3f custom = this.getCustomFogColor();
+        if (custom != null) fluidFogColor.set(custom.x, custom.y, custom.z, fluidFogColor.w);
+    }
 
-	@Override
-	public void modifyFogRender(Camera camera, FogRenderer.FogMode mode, float renderDistance, float partialTick, float nearDistance, float farDistance, FogShape shape) {
-		IClientFluidTypeExtensions.super.modifyFogRender(camera, mode, renderDistance, partialTick, nearDistance, farDistance, shape);
-		float modifier = this.getFogDistanceModifier();
-		float baseWaterFog = 96.0f;
-		if(modifier != 1.0f) {
-			RenderSystem.setShaderFogShape(FogShape.CYLINDER);
-			RenderSystem.setShaderFogStart(-8);
-			RenderSystem.setShaderFogEnd(baseWaterFog * modifier);
-		}
-	}
+    @Override
+    public void modifyFogRender(Camera camera, FogEnvironment environment, float renderDistance, float partialTick, FogData fogData) {
+        float modifier = this.getFogDistanceModifier();
+        if (modifier != 1.0f) {
+            fogData.environmentalStart = -8;
+            fogData.environmentalEnd = 96.0f * modifier;
+        }
+    }
 
 	public Vector3f getCustomFogColor() {
 		return this.fogColor;

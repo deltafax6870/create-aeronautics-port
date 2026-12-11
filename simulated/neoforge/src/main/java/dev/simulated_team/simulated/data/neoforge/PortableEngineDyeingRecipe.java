@@ -16,9 +16,14 @@ import net.neoforged.neoforge.common.Tags;
 
 public class PortableEngineDyeingRecipe extends CustomRecipe {
 
-    public PortableEngineDyeingRecipe(final CraftingBookCategory category) {
-        super(category);
-    }
+    private final CraftingBookCategory category;
+    public static final RecipeSerializer<PortableEngineDyeingRecipe> SERIALIZER = new RecipeSerializer<>(
+            CraftingBookCategory.CODEC.optionalFieldOf("category", CraftingBookCategory.MISC)
+                    .xmap(PortableEngineDyeingRecipe::new, PortableEngineDyeingRecipe::category),
+            net.minecraft.network.codec.StreamCodec.composite(CraftingBookCategory.STREAM_CODEC,
+                    PortableEngineDyeingRecipe::category, PortableEngineDyeingRecipe::new));
+    public PortableEngineDyeingRecipe(final CraftingBookCategory category) { this.category = category; }
+    @Override public CraftingBookCategory category() { return category; }
 
     @Override
     public boolean matches(final CraftingInput input, final Level level) {
@@ -46,7 +51,7 @@ public class PortableEngineDyeingRecipe extends CustomRecipe {
     }
 
     @Override
-    public ItemStack assemble(final CraftingInput input, final HolderLookup.Provider registries) {
+    public ItemStack assemble(final CraftingInput input) {
         ItemStack engine = ItemStack.EMPTY;
         DyeColor color = DyeColor.RED;
 
@@ -74,12 +79,7 @@ public class PortableEngineDyeingRecipe extends CustomRecipe {
     }
 
     @Override
-    public boolean canCraftInDimensions(final int width, final int height) {
-        return width * height >= 2;
-    }
-
-    @Override
-    public RecipeSerializer<?> getSerializer() {
+    public RecipeSerializer<? extends CustomRecipe> getSerializer() {
         return SimNeoForgeRecipeTypes.PORTABLE_ENGINE_DYEING.getSerializer();
     }
 

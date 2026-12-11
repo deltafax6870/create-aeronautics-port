@@ -57,19 +57,19 @@ public class KeybindWindowElement extends InputWindowElement {
 
         @Override
         public Builder leftClick() {
-            KeybindWindowElement.this.icon = PonderGuiTextures.ICON_LMB;
+            KeybindWindowElement.this.icon = net.createmod.catnip.api.client.gui.texture.CatnipGuiTextures.ICON_LMB;
             return this;
         }
 
         @Override
         public Builder scroll() {
-            KeybindWindowElement.this.icon = PonderGuiTextures.ICON_SCROLL;
+            KeybindWindowElement.this.icon = net.createmod.catnip.api.client.gui.texture.CatnipGuiTextures.ICON_SCROLL;
             return this;
         }
 
         @Override
         public Builder rightClick() {
-            KeybindWindowElement.this.icon = PonderGuiTextures.ICON_RMB;
+            KeybindWindowElement.this.icon = net.createmod.catnip.api.client.gui.texture.CatnipGuiTextures.ICON_RMB;
             return this;
         }
 
@@ -133,13 +133,13 @@ public class KeybindWindowElement extends InputWindowElement {
             height = 24;
         }
 
-        final PoseStack poseStack = graphics.pose();
-        poseStack.pushPose();
-        poseStack.translate(sceneToScreen.x + xFade, sceneToScreen.y + yFade, 400);
+        final org.joml.Matrix3x2fStack poseStack = graphics.pose();
+        poseStack.pushMatrix();
+        poseStack.translate(sceneToScreen.x + xFade, sceneToScreen.y + yFade);
 
         PonderUI.renderSpeechBox(graphics, 0, 0, width, height, false, this.direction, true);
 
-        poseStack.translate(0, 0, 100);
+        graphics.nextStratum();
 
         if (hasText) {
             graphics.text(font, text, 2, (int) ((height - font.lineHeight) / 2f + 2),
@@ -147,22 +147,21 @@ public class KeybindWindowElement extends InputWindowElement {
         }
 
         if (hasIcon) {
-            poseStack.pushPose();
-            poseStack.translate(keyWidth, 0, 0);
-            poseStack.scale(1.5f, 1.5f, 1.5f);
+            poseStack.pushMatrix();
+            poseStack.translate(keyWidth, 0);
+            poseStack.scale(1.5f, 1.5f);
             this.icon.render(graphics, 0, 0);
-            poseStack.popPose();
+            poseStack.popMatrix();
         }
 
         if (hasItem) {
             GuiGameElement.of(this.item)
                     .<GuiGameElement.GuiRenderBuilder>at(keyWidth + (hasIcon ? 24 : 0), 0)
                     .scale(1.5)
-                    .render(graphics);
-            GlStateManager._disableDepthTest();
+                    .render(graphics, 0, 0);
         }
 
-        poseStack.popPose();
+        poseStack.popMatrix();
     }
 
 }

@@ -11,7 +11,9 @@ import net.createmod.catnip.api.math.AngleHelper;
 import net.createmod.catnip.api.client.render.CachedBuffers;
 import dev.simulated_team.simulated.port.SimBuffer;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderStateShard;
+import foundry.veil.api.client.render.rendertype.VeilRenderState;
+import foundry.veil.api.client.render.rendertype.VeilCompositeState;
+import foundry.veil.api.client.render.rendertype.VeilRenderType;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction;
@@ -20,11 +22,10 @@ import net.minecraft.util.Mth;
 
 public class RedstoneAccumulatorRenderer extends SimSmartBlockEntityRenderer<RedstoneAccumulatorBlockEntity> {
     public static Identifier SHADER_NAME = Simulated.path("redstone_accumulator/diode");
-    public static RenderType DIODE_RENDER_TYPE = RenderType.create("redstone_accumulator_diode", DefaultVertexFormat.BLOCK, VertexFormat.Mode.QUADS, 131072, true, false,
-            RenderType.CompositeState.builder()
-                    .setLightmapState(RenderStateShard.LIGHTMAP)
-                    .setShaderState(RenderStateShard.RENDERTYPE_CUTOUT_SHADER)
-                    .setTextureState(RenderStateShard.BLOCK_SHEET_MIPPED)
+    public static RenderType DIODE_RENDER_TYPE = VeilRenderType.create("redstone_accumulator_diode", DefaultVertexFormat.BLOCK, VertexFormat.Mode.QUADS, 131072, true, false,
+            VeilCompositeState.builder()
+                    .setLightmapState(VeilRenderState.LIGHTMAP)
+                    .setTextureState(new VeilRenderState.TextureStateShard(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS, false, true))
                     .setShaderState(VeilRenderBridge.shaderState(SHADER_NAME))
                     .createCompositeState(true));
 

@@ -1,11 +1,11 @@
 package dev.simulated_team.simulated.mixin.end_sea;
 
-import com.mojang.blaze3d.shaders.Uniform;
+import foundry.veil.api.client.render.shader.uniform.UniformView;
 import dev.ryanhcode.sable.sublevel.render.dispatcher.VanillaSubLevelRenderDispatcher;
 import dev.simulated_team.simulated.content.end_sea.EndSeaPhysics;
 import dev.simulated_team.simulated.content.end_sea.EndSeaPhysicsData;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.ShaderInstance;
+import dev.ryanhcode.sable.port.SableNativeProgram;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -15,8 +15,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class VanillaSubLevelRenderDispatcherMixin {
 
     @Inject(method = "setupDynamicEffects", at = @At("TAIL"))
-    private static void setupDynamicEffects(final ShaderInstance shader, final boolean onSubLevel, final boolean upload, final CallbackInfo ci) {
-        final Uniform cameraY = shader.getUniform("EndSeaCameraY");
+    private static void setupDynamicEffects(final SableNativeProgram shader, final boolean onSubLevel, final boolean upload, final CallbackInfo ci) {
+        final UniformView cameraY = shader.getUniform("EndSeaCameraY");
 
         if (cameraY != null) {
             final Minecraft minecraft = Minecraft.getInstance();

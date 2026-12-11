@@ -62,7 +62,7 @@ public class PhysicsStaffServerHandler extends SavedData {
     }
 
     public static void sendAllData(final Player player) {
-        final MinecraftServer server = player.getServer();
+        final MinecraftServer server = player.level().getServer();
         assert server != null;
 
         for (final ServerLevel level : server.getAllLevels()) {
@@ -98,13 +98,26 @@ public class PhysicsStaffServerHandler extends SavedData {
         return sd;
     }
 
+    public static final net.minecraft.world.level.saveddata.SavedDataType<PhysicsStaffServerHandler> TYPE =
+            new net.minecraft.world.level.saveddata.SavedDataType<>(net.minecraft.resources.Identifier.parse("simulated:physics_staff_lock_data"),
+                    level -> loadLegacyOrCreate(java.util.Objects.requireNonNull(level)),
+                    level -> CompoundTag.CODEC.xmap(tag -> create(java.util.Objects.requireNonNull(level), tag, level.registryAccess()),
+                            data -> data.save(new CompoundTag(), level.registryAccess())));
+    private static PhysicsStaffServerHandler loadLegacyOrCreate(ServerLevel level) {
+        var folder = net.minecraft.world.level.dimension.DimensionType.getStorageFolder(level.dimension(),
+                level.getServer().getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT));
+        var legacy = folder.resolve("data").resolve(ID + ".dat");
+        if (java.nio.file.Files.isRegularFile(legacy)) {
+            try {
+                var root = net.minecraft.nbt.NbtIo.readCompressed(legacy, net.minecraft.nbt.NbtAccounter.create(64L * 1024 * 1024));
+                var loaded = create(level, root.getCompoundOrEmpty("data"), level.registryAccess());
+                loaded.setDirty(); return loaded;
+            } catch (java.io.IOException failure) { throw new IllegalStateException("Unable to migrate saved physics staff locks", failure); }
+        }
+        return new PhysicsStaffServerHandler(level);
+    }
     public static PhysicsStaffServerHandler get(final ServerLevel level) {
-        final PhysicsStaffServerHandler data = level.getChunkSource().getDataStorage().computeIfAbsent(
-                new SavedData.Factory<>(PhysicsStaffServerHandler::new, (nbt, lookup) -> create(level, nbt, lookup), null),
-                PhysicsStaffServerHandler.ID);
-        data.level = level;
-
-        return data;
+        return level.getDataStorage().computeIfAbsent(TYPE);
     }
 
     public void tick() {
@@ -185,7 +198,6 @@ public class PhysicsStaffServerHandler extends SavedData {
         );
     }
 
-    @Override
     public @NotNull CompoundTag save(final CompoundTag tag, final HolderLookup.@NotNull Provider provider) {
         final ListTag tags = new ListTag();
         this.saveLocks(tags);
@@ -196,13 +208,13 @@ public class PhysicsStaffServerHandler extends SavedData {
 
     private void loadLocks(final ListTag list) {
         for (final Tag tag : list) {
-            final UUID uuid = NbtUtils.loadUUID(tag);
+            final UUID uuid = net.minecraft.core.UUIDUtil.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, tag).getOrThrow();
             this.locks.put(uuid, new Lock(uuid, null));
         }
     }
 
     private void saveLocks(final ListTag list) {
-        list.addAll(this.locks.keySet().stream().map(NbtUtils::createUUID).toList());
+        list.addAll(this.locks.keySet().stream().map(uuid -> net.minecraft.core.UUIDUtil.CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, uuid).getOrThrow()).toList());
     }
 
     public boolean isLocked(final SubLevel subLevel) {

@@ -26,7 +26,11 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.ShaderInstance;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderSetup;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.pipeline.DepthStencilState;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
@@ -37,6 +41,11 @@ import java.lang.Math;
 import java.util.List;
 
 public class EndSeaShadowRenderer {
+    public static final RenderPipeline CRACKS_PIPELINE = RenderPipeline.builder(RenderPipelines.GUI_TEXTURED_SNIPPET)
+            .withLocation(Simulated.path("pipeline/void_anchor_cracks"))
+            .withDepthStencilState(DepthStencilState.DEFAULT).withCull(false).build();
+    private static final RenderType CRACKS = RenderType.create("simulated:void_anchor_cracks",
+            RenderSetup.builder(CRACKS_PIPELINE).withTexture("Sampler0", Simulated.path("textures/effects/cracks.png")).createRenderSetup());
     public static final float SHADOW_VOLUME_RADIUS = 256f / 2f;
     private static final Matrix4f PROJECTION_MAT = new Matrix4f();
     private static final Vector3d SHADOW_CAMERA_POSITION = new Vector3d();
@@ -77,7 +86,6 @@ public class EndSeaShadowRenderer {
 
         SHADOW_CAMERA_POSITION.set(JOMLConversion.toJOML(shadowCameraPosition));
         SHADOW_CAMERA_POSITION.set(Math.floor(SHADOW_CAMERA_POSITION.x), SHADOW_CAMERA_POSITION.y, Math.floor(SHADOW_CAMERA_POSITION.z));
-        isRenderingShadowMap = true;
 
         final Quaternionf orientation = new Quaternionf().rotateX(Mth.DEG_TO_RAD * -90);
         final BoundingBox3dc bounds = new BoundingBox3d(-30_000_000, -10_000, -30_000_000, 30_000_000, 10_000, 30_000_000);
@@ -91,8 +99,10 @@ public class EndSeaShadowRenderer {
 
         fbo.bind(true);
         fbo.clear();
-        SimpleSubLevelGroupRenderer.renderGroup(level, clientSubLevelGroup, fbo, modelView, PROJECTION_MAT, SHADOW_CAMERA_POSITION, orientation, SHADOW_VOLUME_RADIUS / 16f, false);
-        isRenderingShadowMap = false;
+        isRenderingShadowMap = true;
+        try {
+            SimpleSubLevelGroupRenderer.renderGroup(level, clientSubLevelGroup, fbo, modelView, PROJECTION_MAT, SHADOW_CAMERA_POSITION, orientation, deltaTracker.getGameTimeDeltaPartialTick(false), false);
+        } finally { isRenderingShadowMap = false; }
 
         final PostProcessingManager post = VeilRenderSystem.renderer().getPostProcessingManager();
         final PostPipeline pipeline = post.getPipeline(Simulated.path("spread_end_sea"));
@@ -110,20 +120,6 @@ public class EndSeaShadowRenderer {
 
         final Minecraft minecraft = Minecraft.getInstance();
 
-        RenderSystem.setShaderTexture(0, Simulated.path("textures/effects/cracks.png"));
-        RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
-        final ShaderInstance shader = RenderSystem.getShader();
-        if (shader == null) {
-            return;
-        }
-
-        RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f);
-        GlStateManager._depthMask(true);
-        GlStateManager._enableDepthTest();
-
-        shader.setDefaultUniforms(VertexFormat.Mode.QUADS, RenderSystem.getModelViewMatrix(), RenderSystem.getProjectionMatrix(), minecraft.getWindow());
-        shader.apply();
-
         final BufferBuilder builder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
         final Vector3d pos = new Vector3d();
         final Vec3 cameraPos = camera.position();
@@ -139,9 +135,7 @@ public class EndSeaShadowRenderer {
             builder.addVertex(pose, size, 0, size).setUv(1.0f, 1.0f).setColor(0.5f, 0, 0, 1);
             builder.addVertex(pose, -size, 0, size).setUv(0.0f, 1.0f).setColor(0.5f, 0, 0, 1);
         }
-        BufferUploader.drawWithShader(builder.buildOrThrow());
-        GlStateManager._disableDepthTest();
-        shader.clear();
+        CRACKS.draw(builder.buildOrThrow());
 
         voidAnchors.clear();
     }

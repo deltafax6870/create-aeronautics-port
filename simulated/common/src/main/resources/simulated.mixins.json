@@ -46,7 +46,8 @@
     "throttle_lever.GameRendererMixin",
     "tooltip_flag.SessionSearchTreesMixin",
     "world_presets.CreateWorldScreenMixin",
-    "world_presets.WorldTabMixin"
+    "world_presets.WorldTabMixin",
+    "diagram.BlockEntityDispatcherAccessor"
   ],
   "mixins": [
     "aabb.AABBMixin",

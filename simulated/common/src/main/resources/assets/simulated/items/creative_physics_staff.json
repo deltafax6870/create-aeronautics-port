@@ -1,0 +1,7 @@
+{
+  "model": {
+    "type": "simulated:animated_item",
+    "base": "simulated:item/creative_physics_staff",
+    "renderer": "physics_staff"
+  }
+}

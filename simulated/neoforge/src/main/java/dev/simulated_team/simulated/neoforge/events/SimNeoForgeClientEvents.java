@@ -76,6 +76,16 @@ public class SimNeoForgeClientEvents {
 
 	@EventBusSubscriber(modid = Simulated.MOD_ID, value = Dist.CLIENT)
 	public static class ModBusEvents {
+        @SubscribeEvent
+        public static void registerAnimatedItems(RegisterItemModelsEvent event) {
+            event.register(Simulated.path("animated_item"), dev.simulated_team.simulated.port.SimAnimatedItemModel.Unbaked.MAP_CODEC);
+        }
+
+        @SubscribeEvent
+        public static void registerPipelines(RegisterRenderPipelinesEvent event) {
+            event.registerPipeline(dev.simulated_team.simulated.content.end_sea.EndSeaShadowRenderer.CRACKS_PIPELINE);
+        }
+
 
 		@SubscribeEvent
 		public static void registerKeyMappings(final RegisterKeyMappingsEvent event) {
