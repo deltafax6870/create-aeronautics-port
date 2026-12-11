@@ -16,7 +16,6 @@
     "creative_tab_sections.SpriteContentsTickerMixin",
     "diagram.LightTextureMixin",
     "diagram.VanillaSubLevelRenderDispatcherMixin",
-    "end_sea.LevelRendererMixin",
     "handle.ExtendoGripRenderHandlerMixin",
     "handle.HumanoidModelMixin",
     "handle.LocalPlayerMixin",
@@ -93,7 +92,12 @@
     "tooltip_flag.TooltipFlagDefaultMixin",
     "torsion_spring.ComparatorBlockMixin",
     "torsion_spring.MechanicalBearingBlockEntityMixin",
-    "world_presets.PrimaryLevelDataMixin"
+    "world_presets.PrimaryLevelDataMixin",
+    "accessor.ServerLevelStorageAccessor",
+    "accessor.EntitySectionManagerStorageAccessor",
+    "accessor.EntityLevelCallbackAccessor",
+    "accessor.HangingBoundsInvoker",
+    "accessor.ServerMovementCountersAccessor"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -56,7 +56,7 @@ public class HotAirBurnerBlock extends Block implements IBE<HotAirBurnerBlockEnt
         return state.getValue(POWERED) ? 15 : 0;
     }
 
-    public void entityInside(final BlockState state, final Level level, final BlockPos pos, final Entity entity) {
+    public void entityInside(final BlockState state, final Level level, final BlockPos pos, final Entity entity, final net.minecraft.world.entity.InsideBlockEffectApplier effects, final boolean isPrecise) {
         final BlockEntity blockEntity = level.getBlockEntity(pos);
         if (blockEntity instanceof final HotAirBurnerBlockEntity be) {
             if (!entity.fireImmune() && state.getValue(POWERED) && entity instanceof LivingEntity) {
@@ -78,7 +78,7 @@ public class HotAirBurnerBlock extends Block implements IBE<HotAirBurnerBlockEnt
                 }
             }
 
-            super.entityInside(state, level, pos, entity);
+            super.entityInside(state, level, pos, entity, effects, isPrecise);
         }
     }
 
@@ -116,7 +116,7 @@ public class HotAirBurnerBlock extends Block implements IBE<HotAirBurnerBlockEnt
     }
 
     @Override
-    public void neighborChanged(final BlockState state, final Level level, final BlockPos pos, final Block blockIn, final BlockPos fromPos,
+    public void neighborChanged(final BlockState state, final Level level, final BlockPos pos, final Block blockIn, final net.minecraft.world.level.redstone.Orientation orientation,
                                 final boolean isMoving) {
         if (level.isClientSide())
             return;

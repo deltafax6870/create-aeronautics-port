@@ -102,7 +102,7 @@ public class PortableEngineRenderer extends SimKineticBlockEntityRenderer<Portab
     }
 
     private void renderPipes(final PortableEngineBlockEntity be, final float partialTicks, final PoseStack ms, final int light, final BlockState blockState, final Direction direction, final VertexConsumer consumer, final int alpha, final SimPartialModels.EngineParts parts, boolean lit) {
-        final float renderTime = AnimationTickHolder.getRenderTime(be.getLevel()) / 20;
+        final float renderTime = dev.simulated_team.simulated.port.SimAnimation.renderTime(be.getLevel()) / 20;
 
         final double pulseTime = renderTime * 7.0;
         final double clipHeight = 0.65;

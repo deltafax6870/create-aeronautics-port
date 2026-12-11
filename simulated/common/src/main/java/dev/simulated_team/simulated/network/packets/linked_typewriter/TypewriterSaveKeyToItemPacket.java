@@ -37,7 +37,7 @@ public record TypewriterSaveKeyToItemPacket(InteractionHand hand, LinkedTypewrit
 
         CompoundTag currentTag = new CompoundTag();
         if (item.has(DataComponents.BLOCK_ENTITY_DATA)) {
-            currentTag = item.get(DataComponents.BLOCK_ENTITY_DATA).copyTag();
+            currentTag = item.get(DataComponents.BLOCK_ENTITY_DATA).copyTagWithoutId();
         } else {
             currentTag.putString("id", item.getItem().toString());
         }
@@ -74,7 +74,7 @@ public record TypewriterSaveKeyToItemPacket(InteractionHand hand, LinkedTypewrit
 
         currentTag.put("Keys", keys);
         if (item.is(SimBlocks.LINKED_TYPEWRITER.asItem())) {
-            CustomData.set(DataComponents.BLOCK_ENTITY_DATA, item, currentTag);
+            item.set(DataComponents.BLOCK_ENTITY_DATA, net.minecraft.world.item.component.TypedEntityData.of(dev.simulated_team.simulated.index.SimBlockEntityTypes.LINKED_TYPEWRITER.get(), currentTag));
         }
     }
 

@@ -31,7 +31,7 @@ public class BoreheadBearingRenderer extends SimKineticBlockEntityRenderer<Boreh
 
         final BlockState state = be.getBlockState();
 
-        final float time = AnimationTickHolder.getRenderTime(be.getLevel());
+        final float time = dev.simulated_team.simulated.port.SimAnimation.renderTime(be.getLevel());
         final Direction.Axis rotationAxis = getRotationAxisOf(be);
 
         for (final Direction direction : Iterate.directionsInAxis(rotationAxis)) {

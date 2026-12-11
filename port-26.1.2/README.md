@@ -4,7 +4,7 @@ Target: Minecraft 26.1.2, NeoForge 26.1.2.122, Java 25.
 
 This directory currently provides a **diagnostic source build** for the upstream Simulated, Aeronautics and Offroad modules. It is unfinished and has no runnable port JAR.
 
-The diagnostic classpath uses current Create Adapted, Catnip, Flywheel, Ponder and Registrate APIs, alongside the native 26.1.2 Sable, Sable Companion and Veil artifacts built in sibling projects. The complete Aeronautics, Simulated and Offroad sources still have compile errors; the initial full compilation reported 601 errors; the latest recorded compilation reports 283 remaining errors. Packaging remains disabled until compilation and runtime verification pass. Existing legacy Create datagen compatibility classes also require replacement with functional native generation; a successful diagnostic compile alone will not establish a runnable port.
+The diagnostic classpath uses current Create Adapted, Catnip, Flywheel, Ponder and Registrate APIs, alongside the native 26.1.2 Sable, Sable Companion and Veil artifacts built in sibling projects. The complete Aeronautics, Simulated and Offroad sources still have compile errors; the initial full compilation reported 601 errors; the latest recorded compilation reports 215 remaining errors. Packaging remains disabled until compilation and runtime verification pass. Existing legacy Create datagen compatibility classes also require replacement with functional native generation; a successful diagnostic compile alone will not establish a runnable port.
 
 ## Build
 
@@ -73,3 +73,8 @@ The `verifyGeometrySnapshot` task passes 24 assertions against Minecraft's real 
 The staff and launcher now have native item-model codecs and definitions. Procedural plunger geometry is extracted before submission. Offscreen diagrams use native submission queues, owned diagram lightmaps, explicit framebuffer views, and scoped projection/camera/fog/global state. These rendering paths compile but require complete-mod runtime validation.
 
 Sodium's implementation is nested inside its distribution JAR. The build derives the matching compiler module from that supplied JAR automatically into the build directory; do not replace the distribution JAR in a game installation with the extracted compiler input.
+
+
+The isolated inventory server additionally checks seven production Mixin accessors against actual server, entity-section, hanging-entity and movement-listener classes. `verifyEndSeaShader` checks native terrain/moving-block pipeline selection and validates the resulting GLSL with `glslangValidator`; its 20 assertions pass without implying full client visual validation. The End Sea renderer uses scoped native draw state and preserves the caller's GL bindings.
+
+Native Sable/Veil dependency paths can be supplied through `-PportSableJar` and `-PportVeilJar`. Defaults point to optimized `perf1` artifacts in sibling native port projects.

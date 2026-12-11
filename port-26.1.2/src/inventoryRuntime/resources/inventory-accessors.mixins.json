@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "package": "dev.simulated_team.simulated.mixin.accessor",
+  "compatibilityLevel": "JAVA_21",
+  "minVersion": "0.8",
+  "mixins": [
+    "ServerLevelStorageAccessor",
+    "EntitySectionManagerStorageAccessor",
+    "EntityLevelCallbackAccessor",
+    "HangingBoundsInvoker",
+    "ServerMovementCountersAccessor"
+  ]
+}

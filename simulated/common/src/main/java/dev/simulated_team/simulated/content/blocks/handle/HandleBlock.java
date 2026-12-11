@@ -103,17 +103,12 @@ public class HandleBlock extends AbstractDirectionalAxisBlock implements IBE<Han
     }
 
     @Override
-    public void neighborChanged(final BlockState state, final Level worldIn, final BlockPos pos, final Block blockIn, final BlockPos fromPos,
+    public void neighborChanged(final BlockState state, final Level worldIn, final BlockPos pos, final Block blockIn, final net.minecraft.world.level.redstone.Orientation orientation,
                                 final boolean isMoving) {
         if (worldIn.isClientSide())
             return;
 
-        final Direction blockFacing = state.getValue(FACING);
-        if (fromPos.equals(pos.relative(blockFacing.getOpposite()))) {
-            if (!this.canSurvive(state, worldIn, pos)) {
-                worldIn.destroyBlock(pos, true);
-            }
-        }
+        if (!this.canSurvive(state, worldIn, pos)) worldIn.destroyBlock(pos, true);
     }
 
     @Override
@@ -127,7 +122,7 @@ public class HandleBlock extends AbstractDirectionalAxisBlock implements IBE<Han
     }
 
     @Override
-    protected int getAnalogOutputSignal(final BlockState state, final Level level, final BlockPos pos) {
+    protected int getAnalogOutputSignal(final BlockState state, final Level level, final BlockPos pos, final Direction direction) {
         if (level.getBlockEntity(pos) instanceof final HandleBlockEntity be) {
             return be.hasPlayer() ? 15 : 0;
         }
@@ -163,14 +158,14 @@ public class HandleBlock extends AbstractDirectionalAxisBlock implements IBE<Han
 
 
     public enum Variant implements StringRepresentable {
-        IRON(Ingredient.of(Tags.Items.NUGGETS_IRON)),
-        COPPER(Ingredient.of(AllTags.commonItemTag("nuggets/copper"))),
+        IRON(Tags.Items.NUGGETS_IRON),
+        COPPER(AllTags.commonItemTag("nuggets/copper")),
         DYED(null);
 
-        @Nullable final Ingredient ingredient;
+        @Nullable final net.minecraft.tags.TagKey<net.minecraft.world.item.Item> ingredientTag;
 
-        Variant(@Nullable final Ingredient ingredient) {
-            this.ingredient = ingredient;
+        Variant(@Nullable final net.minecraft.tags.TagKey<net.minecraft.world.item.Item> ingredientTag) {
+            this.ingredientTag = ingredientTag;
         }
 
         @Override
@@ -179,7 +174,7 @@ public class HandleBlock extends AbstractDirectionalAxisBlock implements IBE<Han
         }
 
         public @Nullable Ingredient getIngredient() {
-            return this.ingredient;
+            return ingredientTag == null ? null : Ingredient.of(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(ingredientTag).orElseThrow());
         }
     }
 }

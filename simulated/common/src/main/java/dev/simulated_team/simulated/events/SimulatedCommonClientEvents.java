@@ -104,6 +104,7 @@ public class SimulatedCommonClientEvents {
     }
 
     public static void onRenderLevelStage(final VeilRenderLevelStageEvent.Stage stage, final LevelRenderer levelRenderer, final MultiBufferSource.BufferSource bufferSource, final MatrixStack matrixStack, final Matrix4fc matrix4fc, final Matrix4fc matrix4fc1, final int i, final DeltaTracker deltaTracker, final Camera camera, final Frustum frustum) {
+        if (stage == VeilRenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES) EndSeaRenderer.render(camera, Minecraft.getInstance().gameRenderer);
         PhysicsStaffRenderHandler.renderSelectionBox(stage, levelRenderer, bufferSource, matrixStack, matrix4fc, matrix4fc1, i, deltaTracker, camera, frustum);
     }
 

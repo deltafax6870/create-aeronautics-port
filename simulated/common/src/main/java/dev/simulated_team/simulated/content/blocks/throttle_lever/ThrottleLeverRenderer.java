@@ -117,7 +117,7 @@ public class ThrottleLeverRenderer extends SimSafeBlockEntityRenderer<ThrottleLe
         ms.popPose();
     }
 
-    private <T extends TransformStack<T>> TransformStack<T> transformHandleExternal(final TransformStack<T> buffer, final float angle, final AttachFace face) {
+    private <T extends dev.engine_room.flywheel.lib.transform.Transform<T>> T transformHandleExternal(final T buffer, final float angle, final AttachFace face) {
         return buffer
                 .translate(1 / 2f, 3 / 16f, 1 / 2f)
                 .rotateX(angle)
@@ -125,7 +125,7 @@ public class ThrottleLeverRenderer extends SimSafeBlockEntityRenderer<ThrottleLe
                 .rotateCentered(face == AttachFace.WALL ? (float) Math.PI : 0.0f, Direction.UP);
     }
 
-    private static  <T extends TransformStack<T>> TransformStack<T> transform(final TransformStack<T> buffer, final BlockState leverState) {
+    private static  <T extends dev.engine_room.flywheel.lib.transform.Transform<T>> T transform(final T buffer, final BlockState leverState) {
         final AttachFace attached = leverState.getValue(AnalogLeverBlock.FACE);
         final Direction facing = leverState.getValue(AnalogLeverBlock.FACING);
 

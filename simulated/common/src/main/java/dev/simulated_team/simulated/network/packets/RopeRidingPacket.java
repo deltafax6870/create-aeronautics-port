@@ -29,8 +29,8 @@ public record RopeRidingPacket(UUID uuid, boolean stop) implements CustomPacketP
     public void handle(final ServerPacketContext ctx) {
         final ServerPlayer player = ctx.player();
 
-        player.connection.aboveGroundTickCount = 0;
-        player.connection.aboveGroundVehicleTickCount = 0;
+        ((dev.simulated_team.simulated.mixin.accessor.ServerMovementCountersAccessor)player.connection).simulated$aboveGroundTicks(0);
+        ((dev.simulated_team.simulated.mixin.accessor.ServerMovementCountersAccessor)player.connection).simulated$aboveGroundVehicleTicks(0);
         player.fallDistance = 0.0f;
 
         if (this.stop) {

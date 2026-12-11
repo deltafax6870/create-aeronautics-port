@@ -9,7 +9,8 @@ sourceSets.main.java.setSrcDirs(['../simulated/common/src/main/java', '../simula
 repositories { mavenCentral() }
 dependencies {
     compileOnly fileTree(dir: '.local-deps', include: ['*.jar'])
-    compileOnly files('../../sable-port/port-26.1.2/build/libs/sable-port-2.0.6-port26.1.2.jar', '../../veil-port/port-26.1.2/build/libs/veil-port-4.5.2-port26.1.2.jar')
+    compileOnly files(providers.gradleProperty('portSableJar').getOrElse('../../sable-port/port-26.1.2/build/libs/sable-port-2.0.6-port26.1.2-perf1.jar'))
+    compileOnly files(providers.gradleProperty('portVeilJar').getOrElse('../../veil-port/port-26.1.2/build/libs/veil-port-4.5.2-port26.1.2-perf1.jar'))
     // Remaining optional integration signatures are compile-only inputs.
     compileOnly fileTree(dir: '.local-deps/bootstrap', include: ['*.jar'], exclude: ['sable-companion-common-1.21.1-1.6.0.jar', 'sable-neoforge-*.jar', 'dev.ryanhcode.sable.sable-sable_rapier-*.jar', 'veil-neoforge-*.jar'])
 }
@@ -88,6 +89,7 @@ if (providers.gradleProperty('portInventoryRuntimeCheck').isPresent()) {
     }
     sourceSets.main.java.srcDir('../simulated/neoforge/src/main/java')
         sourceSets.main.java {
+            include '**/mixin/accessor/ServerLevelStorageAccessor.java', '**/mixin/accessor/EntitySectionManagerStorageAccessor.java', '**/mixin/accessor/EntityLevelCallbackAccessor.java', '**/mixin/accessor/HangingBoundsInvoker.java', '**/mixin/accessor/ServerMovementCountersAccessor.java'
             include '**/multiloader/inventory/neoforge/NativeContainerHandler.java', '**/multiloader/inventory/neoforge/NativeItemHandlerView.java',
                 '**/multiloader/tanks/SingleTank.java', '**/multiloader/tanks/CFluidType.java', '**/multiloader/tanks/neoforge/SingleTankWrapper.java',
                 '**/multiloader/energy/SingleBattery.java', '**/multiloader/energy/SingleBatteryWrapper.java', '**/port/SimTransferJournals.java', '**/port/SimBlockEntityItems.java',
@@ -226,5 +228,18 @@ tasks.register('verifyGeometrySnapshot', JavaExec) {
     dependsOn 'compileGeometrySnapshotChecks'
     classpath = files(layout.buildDirectory.dir('geometry-snapshot-checks')) + sourceSets.main.compileClasspath
     mainClass = 'portchecks.GeometrySnapshotChecks'
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+
+tasks.register('compileEndSeaShaderChecks', JavaCompile) {
+    source = files('../simulated/common/src/main/java/dev/simulated_team/simulated/content/end_sea/EndSeaFadeTransformer.java', 'src/portChecks/java/portchecks/EndSeaShaderChecks.java')
+    classpath = sourceSets.main.compileClasspath
+    destinationDirectory = layout.buildDirectory.dir('end-sea-shader-checks')
+    javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+tasks.register('verifyEndSeaShader', JavaExec) {
+    dependsOn 'compileEndSeaShaderChecks'
+    classpath = files(layout.buildDirectory.dir('end-sea-shader-checks')) + sourceSets.main.compileClasspath
+    mainClass = 'portchecks.EndSeaShaderChecks'
     javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
 }

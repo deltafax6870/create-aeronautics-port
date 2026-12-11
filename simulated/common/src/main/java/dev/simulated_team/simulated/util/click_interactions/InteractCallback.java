@@ -83,7 +83,10 @@ public interface InteractCallback {
         }
     }
 
-    record Input(boolean mouse, int key, int scanCode) {
+    record Input(boolean mouse, int key, int scanCode, int modifiers) {
+        public Input(boolean mouse,int key,int scanCode){this(mouse,key,scanCode,0);}
+        public static Input mouse(int key,int modifiers){return new Input(true,key,-1,modifiers);}
+        public static Input key(int key,int scanCode,int modifiers){return new Input(false,key,scanCode,modifiers);}
         public static Input mouse(final int key) {
             return new Input(true, key, -1);
         }
@@ -94,9 +97,9 @@ public interface InteractCallback {
 
         public boolean matches(final KeyMapping mapping) {
             if (this.mouse) {
-                return mapping.matchesMouse(this.key);
+                return mapping.matchesMouse(new net.minecraft.client.input.MouseButtonEvent(0,0,new net.minecraft.client.input.MouseButtonInfo(this.key,this.modifiers)));
             } else {
-                return mapping.matches(this.key, this.scanCode);
+                return mapping.matches(new net.minecraft.client.input.KeyEvent(this.key,this.scanCode,this.modifiers));
             }
         }
     }

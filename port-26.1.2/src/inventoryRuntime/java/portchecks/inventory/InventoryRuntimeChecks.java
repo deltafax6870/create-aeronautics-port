@@ -17,6 +17,7 @@ public final class InventoryRuntimeChecks {
     private static void started(ServerStartedEvent event) {
         try {
             InventoryChecks.verify(event.getServer().registryAccess());
+            AccessorRuntimeChecks.verify(event.getServer());
             if (Boolean.getBoolean("simulated.port.transferCheck")) TransferRuntimeChecks.verify(event.getServer().registryAccess());
             Files.writeString(Path.of("inventory-checks-passed.txt"), "Inventory compatibility checks passed\n");
         } catch (Exception exception) {

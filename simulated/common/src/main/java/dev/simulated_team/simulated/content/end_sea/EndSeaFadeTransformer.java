@@ -15,13 +15,13 @@ public class EndSeaFadeTransformer implements ShaderPreProcessor {
     @Override
     public void modify(final Context ctx, final GlslTree tree) throws GlslSyntaxException {
         if (ctx instanceof final MinecraftContext minecraftContext) {
-            final List<RenderType> renderTypes = RenderType.chunkBufferLayers();
-
             boolean anyMatches = false;
-
-            for (final RenderType renderType : renderTypes) {
-                if (ctx.isVertex() && minecraftContext.shaderInstance().equals("rendertype_%s".formatted(renderType.name))) {
-                    anyMatches = true;
+            if (ctx.isVertex()) {
+                for (var layer : net.minecraft.client.renderer.chunk.ChunkSectionLayer.values()) {
+                    if (minecraftContext.shaderInstance().equals(layer.pipeline().getLocation().toString())
+                            || minecraftContext.shaderInstance().equals(dev.ryanhcode.sable.port.SableBlockModels.renderType(layer).pipeline().getLocation().toString())) {
+                        anyMatches = true; break;
+                    }
                 }
             }
 

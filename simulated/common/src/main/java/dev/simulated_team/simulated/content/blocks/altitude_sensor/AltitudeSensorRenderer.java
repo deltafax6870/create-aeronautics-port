@@ -34,7 +34,7 @@ public class AltitudeSensorRenderer extends SimSmartBlockEntityRenderer<Altitude
 
     public static void render(final BlockState blockState, final int tickCount, final float dialValue, final float visualHeight,
                               final PoseStack poseStack, final PoseStack contraptionPose, final Matrix4f worldLight, final MultiBufferSource bufferSource, final int light) {
-        final Level level = SableDistUtil.getClientLevel();
+        final var level = net.minecraft.client.Minecraft.getInstance().level;
         final VertexConsumer vb = bufferSource.getBuffer(net.minecraft.client.renderer.rendertype.RenderTypes.cutoutMovingBlock());
         final SimBuffer indicator = dev.simulated_team.simulated.port.SimPartials.partial(SimPartialModels.ALTITUDE_SENSOR_INDICATOR, blockState);
 
@@ -78,7 +78,7 @@ public class AltitudeSensorRenderer extends SimSmartBlockEntityRenderer<Altitude
         dialBuffer.rotateCentered((float) (yRot + Math.PI), Direction.UP).rotateCentered(wobbleAngle, Direction.WEST);
         indicator.rotateCentered((float) (yRot + Math.PI), Direction.UP).rotateCentered((float) Math.toRadians(attachFaceAngle), Direction.WEST);
 
-        if (worldLight != null) {
+        if (worldLight != null && level != null) {
             face.useLevelLight(level, new Matrix4f(worldLight));
             dialBuffer.useLevelLight(level, new Matrix4f(worldLight));
             indicator.useLevelLight(level, new Matrix4f(worldLight));

@@ -40,18 +40,25 @@ public class LodestoneTrackingMap extends SavedData {
 	//Static members begin//
 	public static final String FILE_ID = "simulated_lodestone_tracker";
 
-	private static final LevelAttached<LodestoneTrackingMap> LODESTONE_MAP = new LevelAttached<>(level -> {
-		if (level instanceof ServerLevel sl) {
-			return sl.getDataStorage().computeIfAbsent(
-					new Factory<>(
-							() -> new LodestoneTrackingMap(sl),
-							(tag, prov) -> LodestoneTrackingMap.load(sl, tag),
-							null
-					), FILE_ID);
-		}
-
-		return null;
-	});
+    public static final net.minecraft.world.level.saveddata.SavedDataType<LodestoneTrackingMap> TYPE =
+            new net.minecraft.world.level.saveddata.SavedDataType<>(net.minecraft.resources.Identifier.parse("simulated:lodestone_tracker"),
+                    level -> loadLegacyOrCreate(java.util.Objects.requireNonNull(level)),
+                    level -> CompoundTag.CODEC.xmap(tag -> load(java.util.Objects.requireNonNull(level), tag),
+                            data -> data.save(new CompoundTag(), level.registryAccess())));
+    private static LodestoneTrackingMap loadLegacyOrCreate(ServerLevel level) {
+        var folder = net.minecraft.world.level.dimension.DimensionType.getStorageFolder(level.dimension(),
+                level.getServer().getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT));
+        var legacy = folder.resolve("data").resolve(FILE_ID + ".dat");
+        if (java.nio.file.Files.isRegularFile(legacy)) {
+            try {
+                var root = net.minecraft.nbt.NbtIo.readCompressed(legacy, net.minecraft.nbt.NbtAccounter.create(64L * 1024 * 1024));
+                var loaded = load(level, root.getCompoundOrEmpty("data")); loaded.setDirty(); return loaded;
+            } catch (java.io.IOException failure) { throw new IllegalStateException("Unable to migrate saved lodestone trackers", failure); }
+        }
+        return new LodestoneTrackingMap(level);
+    }
+    private static final LevelAttached<LodestoneTrackingMap> LODESTONE_MAP = new LevelAttached<>(
+            level -> level instanceof ServerLevel server ? server.getDataStorage().computeIfAbsent(TYPE) : null);
 
 	private static final Vector3dc ZERO = new Vector3d();
 	private static final Vector3d DUMMY = new Vector3d();
@@ -84,7 +91,6 @@ public class LodestoneTrackingMap extends SavedData {
 		this.associatedLevel = new WeakReference<>(level);
 	}
 
-	@Override
 	@NotNull
 	public CompoundTag save(final @NotNull CompoundTag compoundTag, final HolderLookup.@NotNull Provider provider) {
 		final ListTag lodestoneInformationList = new ListTag();

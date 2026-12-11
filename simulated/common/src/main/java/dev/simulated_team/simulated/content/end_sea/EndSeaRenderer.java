@@ -55,6 +55,18 @@ public class EndSeaRenderer {
             new Vec3(0.080955, 0.314821, 0.661491)
     };
 
+    static { for (int i=0;i<LAYER_COLORS.length;i++) LAYER_COLORS[i]=LAYER_COLORS[i].normalize(); }
+    private static final net.minecraft.client.renderer.rendertype.RenderType LAYERS = foundry.veil.api.client.render.rendertype.VeilRenderType.create(
+            "simulated:end_sea", FORMAT, VertexFormat.Mode.QUADS, net.minecraft.client.renderer.rendertype.RenderType.SMALL_BUFFER_SIZE, false, false,
+            foundry.veil.api.client.render.rendertype.VeilCompositeState.builder()
+                    .setShaderState(foundry.veil.api.client.render.VeilRenderBridge.shaderState(SHADER))
+                    .setTransparencyState(new foundry.veil.api.client.render.rendertype.VeilRenderState.TransparencyStateShard("end_sea_additive",
+                            new com.mojang.blaze3d.pipeline.BlendFunction(com.mojang.blaze3d.platform.SourceFactor.SRC_ALPHA,
+                                    com.mojang.blaze3d.platform.DestFactor.ONE, com.mojang.blaze3d.platform.SourceFactor.ONE, com.mojang.blaze3d.platform.DestFactor.ONE)))
+                    .setCullState(foundry.veil.api.client.render.rendertype.VeilRenderState.NO_CULL)
+                    .setDepthTestState(foundry.veil.api.client.render.rendertype.VeilRenderState.LEQUAL_DEPTH_TEST)
+                    .setWriteMaskState(foundry.veil.api.client.render.rendertype.VeilRenderState.COLOR_WRITE).createCompositeState(false));
+
     public static void tick() {
 
     }
@@ -79,19 +91,15 @@ public class EndSeaRenderer {
     private static void renderLayers(final EndSeaPhysics physics, final Camera camera) {
         final Minecraft minecraft = Minecraft.getInstance();
 
-        final ShaderProgram shader = VeilRenderSystem.setShader(SHADER);
-        shader.bind();
-        shader.setDefaultUniforms(VertexFormat.Mode.QUADS);
+        final ShaderProgram shader = VeilRenderSystem.renderer().getShaderManager().getShader(SHADER);
         final AdvancedFbo shadowBuffer = EndSeaShadowRenderer.getShadowsFramebuffer();
+        if (shader == null || !shader.isValid() || shadowBuffer == null || minecraft.player == null) return;
 
         shader.setTexture("ShadowDepthSampler", GL30.GL_TEXTURE_2D, shadowBuffer.getDepthTextureAttachment().getId());
         shader.setTexture("ShadowStrengthSampler", GL30.GL_TEXTURE_2D, shadowBuffer.getColorTextureAttachment(0).getId());
 
         final BufferBuilder builder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, FORMAT);
 
-        for (int i = 0; i < LAYER_COLORS.length; i++) {
-            LAYER_COLORS[i] = LAYER_COLORS[i].lerp(LAYER_COLORS[i].normalize(), 1.0);
-        }
 
         final Vector3dc renderOrigin = EndSeaShadowRenderer.getLastRenderOrigin();
 
@@ -145,22 +153,16 @@ public class EndSeaRenderer {
                     .setUv2(0, 1);
         }
 
-        GlStateManager._disableCull();
-        GlStateManager._enableDepthTest();
-        GlStateManager._depthMask(false);
-
-        // additive
-        GlStateManager._enableBlend();
-        RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE);
-
-        BufferUploader.drawWithShader(builder.buildOrThrow());
-        ShaderProgram.unbind();
-
-        GlStateManager._disableBlend();
-        RenderSystem.defaultBlendFunc();
-
-        GlStateManager._disableDepthTest();
-        GlStateManager._enableCull();
-        GlStateManager._depthMask(true);
+        final int previousVao = org.lwjgl.opengl.GL11C.glGetInteger(org.lwjgl.opengl.GL30C.GL_VERTEX_ARRAY_BINDING);
+        final int previousArrayBuffer = org.lwjgl.opengl.GL11C.glGetInteger(org.lwjgl.opengl.GL15C.GL_ARRAY_BUFFER_BINDING);
+        var array = foundry.veil.api.client.render.vertex.VertexArray.create();
+        try {
+            array.upload(builder.buildOrThrow(), foundry.veil.api.client.render.vertex.VertexArray.DrawUsage.STREAM);
+            array.bind(); array.drawWithRenderType(LAYERS);
+        } finally {
+            array.free();
+            org.lwjgl.opengl.GL30C.glBindVertexArray(previousVao);
+            GlStateManager._glBindBuffer(org.lwjgl.opengl.GL15C.GL_ARRAY_BUFFER, previousArrayBuffer);
+        }
     }
 }

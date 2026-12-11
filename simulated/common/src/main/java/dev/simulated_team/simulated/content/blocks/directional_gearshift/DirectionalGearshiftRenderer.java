@@ -4,7 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import com.simibubi.create.content.kinetics.transmission.SplitShaftBlockEntity;
-import com.simibubi.create.content.kinetics.transmission.SplitShaftRenderer;
+import dev.simulated_team.simulated.port.SimSplitShaftRenderer;
 import dev.simulated_team.simulated.index.SimBlocks;
 import dev.simulated_team.simulated.index.SimPartialModels;
 import net.createmod.catnip.api.client.animation.AnimationTickHolder;
@@ -16,7 +16,7 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.state.BlockState;
 
-public class DirectionalGearshiftRenderer extends SplitShaftRenderer {
+public class DirectionalGearshiftRenderer extends SimSplitShaftRenderer {
     public DirectionalGearshiftRenderer(final BlockEntityRendererProvider.Context context) {
         super(context);
     }
@@ -28,7 +28,7 @@ public class DirectionalGearshiftRenderer extends SplitShaftRenderer {
         final BlockState blockState = be.getBlockState();
         final Direction.Axis axis = SimBlocks.DIRECTIONAL_GEARSHIFT.get().getRotationAxis(blockState);
 
-        final float time = AnimationTickHolder.getRenderTime(be.getLevel());
+        final float time = dev.simulated_team.simulated.port.SimAnimation.renderTime(be.getLevel());
         float angle = (time * be.getSpeed() * 3f / 10) % 360;
         float shaftAngle = 0.0f;
         float modifier = 0.0f;

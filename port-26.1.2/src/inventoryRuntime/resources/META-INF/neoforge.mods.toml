@@ -6,3 +6,6 @@ modId="inventory_runtime_checks"
 version="1.0.0"
 displayName="Disposable inventory compatibility checks"
 description="Local test fixture for migrated production inventory code."
+
+[[mixins]]
+config="inventory-accessors.mixins.json"
