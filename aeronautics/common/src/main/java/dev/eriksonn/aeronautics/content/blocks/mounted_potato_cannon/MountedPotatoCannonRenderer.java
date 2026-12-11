@@ -18,7 +18,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.client.renderer.entity.ItemRenderer;
+import dev.simulated_team.simulated.port.SimNativeItems;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.util.Mth;
@@ -34,7 +34,7 @@ public class MountedPotatoCannonRenderer extends SimSafeBlockEntityRenderer<Moun
 
 	@Override
 	protected void renderSafe(final MountedPotatoCannonBlockEntity be, final float partialTicks, final PoseStack ms, final MultiBufferSource buffer, final int light, final int overlay) {
-		FilteringRenderer.renderOnBlockEntity(be, partialTicks, ms, buffer, light, overlay);
+		SimNativeItems.filtering(be, ms, buffer, light);
 		this.renderComponents(be, partialTicks, ms, buffer, light, overlay);
 		this.renderItem(be, partialTicks, ms, buffer, light, overlay);
 	}
@@ -106,7 +106,6 @@ public class MountedPotatoCannonRenderer extends SimSafeBlockEntityRenderer<Moun
 			return;
 		}
 
-		final ItemRenderer itemRenderer = Minecraft.getInstance().getItemRenderer();
 		final TransformStack<PoseTransformStack> msr = TransformStack.of(ms);
 		ms.pushPose();
 		msr.center();
@@ -125,7 +124,7 @@ public class MountedPotatoCannonRenderer extends SimSafeBlockEntityRenderer<Moun
 		final Quaternionf Q = new Quaternionf((float) Math.sin(itemRotationId * 0.4f), (float) Math.cos(itemRotationId * 1.4f), (float) Math.sin(itemRotationId * 3.0f), (float) Math.cos(itemRotationId * 5.0f));
 		Q.normalize();
 		msr.rotate(Q);
-		itemRenderer.renderStatic(be.getInventory().slot.getStack(), ItemDisplayContext.FIXED, light, overlay, ms, buffer, be.getLevel(), 0);
+		SimNativeItems.render(be.getInventory().slot.getStack(), ItemDisplayContext.FIXED, light, overlay, ms, buffer, be.getLevel(), 0);
 		ms.popPose();
 	}
 }

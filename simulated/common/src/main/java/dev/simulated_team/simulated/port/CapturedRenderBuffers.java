@@ -12,6 +12,12 @@ public final class CapturedRenderBuffers implements net.minecraft.client.rendere
         net.createmod.catnip.impl.client.render.MultiBufferSource {
     private final Map<RenderType, VertexRecorder> buffers = new LinkedHashMap<>();
     private boolean submitted;
+    private final java.util.List<java.util.function.Consumer<SubmitNodeCollector>> nativeSubmissions = new java.util.ArrayList<>();
+    public void enqueue(PoseStack pose, java.util.function.BiConsumer<PoseStack,SubmitNodeCollector> submission) {
+        if(submitted)throw new IllegalStateException("Render buffers are already submitted");
+        var frozen=pose.last().copy();
+        nativeSubmissions.add(output->{var copy=new PoseStack();copy.last().set(frozen);submission.accept(copy,output);});
+    }
     @Override public VertexConsumer getBuffer(RenderType type) {
         if (submitted) throw new IllegalStateException("Render buffers are already submitted");
         return buffers.computeIfAbsent(java.util.Objects.requireNonNull(type), ignored -> new VertexRecorder());
@@ -24,5 +30,6 @@ public final class CapturedRenderBuffers implements net.minecraft.client.rendere
             var replay = vertices.freeze();
             if (!vertices.isEmpty()) output.submitCustomGeometry(identity, type, (pose, target) -> replay.accept(target));
         });
+        nativeSubmissions.forEach(submission -> submission.accept(output));
     }
 }

@@ -217,7 +217,7 @@ neoForge.runs.configureEach {
 }
 
 tasks.register('compileGeometrySnapshotChecks', JavaCompile) {
-    source = files('../simulated/common/src/main/java/dev/simulated_team/simulated/port/SimGeometrySnapshot.java', '../simulated/common/src/main/java/dev/simulated_team/simulated/port/SimItemParts.java', 'src/portChecks/java/portchecks/GeometrySnapshotChecks.java', 'src/portChecks/java/dev/simulated_team/simulated/port/ItemPartPoseChecks.java')
+    source = files('../simulated/common/src/main/java/dev/simulated_team/simulated/port/CapturedRenderBuffers.java', '../simulated/common/src/main/java/dev/simulated_team/simulated/port/VertexRecorder.java', '../simulated/common/src/main/java/dev/simulated_team/simulated/port/SimGeometrySnapshot.java', '../simulated/common/src/main/java/dev/simulated_team/simulated/port/SimItemParts.java', 'src/portChecks/java/portchecks/GeometrySnapshotChecks.java', 'src/portChecks/java/dev/simulated_team/simulated/port/ItemPartPoseChecks.java')
     classpath = sourceSets.main.compileClasspath
     destinationDirectory = layout.buildDirectory.dir('geometry-snapshot-checks')
     javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(25) }

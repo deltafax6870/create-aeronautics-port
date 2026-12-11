@@ -34,15 +34,13 @@ public final class AeroJEI implements IModPlugin {
     @Override
     public void registerRecipes(final IRecipeRegistration registration) {
         final ItemStack levititeBlend = AeroFluidsNeoForge.LEVITITE_BLEND.getBucket().get().getDefaultInstance();
-        registration.addRecipes(MYSTERY_CONVERSION, List.of(
-                createConversion("levitite", Ingredient.of(levititeBlend.getItem()), AeroBlocks.LEVITITE.asStack()),
-                createConversion("pearlescent_levitite", Ingredient.of(levititeBlend.getItem()), AeroBlocks.PEARLESCENT_LEVITITE.asStack()),
-                createConversion(
-                        "music_disc_cloud_skipper",
-                        Ingredient.of(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(AeroTags.ItemTags.CONVERTS_TO_CLOUD_SKIPPER).orElseThrow()),
-                        AeroItems.MUSIC_DISC_CLOUD_SKIPPER.asStack()
-                )
-        ));
+        final var recipes = new java.util.ArrayList<RecipeHolder<ConversionRecipe>>();
+        recipes.add(createConversion("levitite", Ingredient.of(levititeBlend.getItem()), AeroBlocks.LEVITITE.asStack()));
+        recipes.add(createConversion("pearlescent_levitite", Ingredient.of(levititeBlend.getItem()), AeroBlocks.PEARLESCENT_LEVITITE.asStack()));
+        net.minecraft.core.registries.BuiltInRegistries.ITEM.get(AeroTags.ItemTags.CONVERTS_TO_CLOUD_SKIPPER)
+                .filter(items -> items.size() > 0).ifPresent(items -> recipes.add(createConversion(
+                        "music_disc_cloud_skipper", Ingredient.of(items), AeroItems.MUSIC_DISC_CLOUD_SKIPPER.asStack())));
+        registration.addRecipes(MYSTERY_CONVERSION, recipes);
     }
 
     private static RecipeHolder<ConversionRecipe> createConversion(

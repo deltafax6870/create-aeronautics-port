@@ -43,6 +43,19 @@ public final class GeometrySnapshotChecks {
             check(actual.values()[f+3]==.25f&&actual.values()[f+4]==.75f&&actual.values()[f+8]==2,"UVs and line width survive native replay");
             check(Math.abs(actual.values()[f+5])<1e-6&&Math.abs(actual.values()[f+6]-1)<1e-6&&Math.abs(actual.values()[f+7])<1e-6,"Normals are transformed and normalized by the native pose");
         }
+        var captured = new dev.simulated_team.simulated.port.CapturedRenderBuffers();
+        var original = new PoseStack(); original.translate(7,8,9); var count = new int[1];
+        captured.enqueue(original, (copy,collector) -> {
+            var position = copy.last().pose().transformPosition(new Vector3f());
+            check(position.equals(new Vector3f(7,8,9)), "Captured native sub-renderers receive the frozen caller pose");
+            copy.translate(500,500,500); count[0]++;
+        });
+        original.translate(100,100,100); captured.submit(new SubmitNodeStorage());
+        check(count[0] == 1, "Native sub-renderers are invoked once");
+        try { captured.submit(new SubmitNodeStorage()); throw new AssertionError("Duplicate submission accepted"); }
+        catch (IllegalStateException expected) { checks++; }
+        try { captured.enqueue(original, (copy,collector) -> {}); throw new AssertionError("Submission after freeze accepted"); }
+        catch (IllegalStateException expected) { checks++; }
         dev.simulated_team.simulated.port.ItemPartPoseChecks.verify();
         System.out.println(checks+" actual native deferred geometry snapshot assertions passed");
     }

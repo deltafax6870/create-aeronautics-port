@@ -5,7 +5,7 @@ import dev.simulated_team.simulated.content.blocks.nav_table.NavTableBlockEntity
 import dev.simulated_team.simulated.content.blocks.nav_table.NavTableRenderer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.entity.ItemRenderer;
+import dev.simulated_team.simulated.port.SimNativeItems;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
@@ -17,7 +17,6 @@ public interface RenderableNavigationTarget extends NavigationTarget {
      * Because of this, The Partial model must be centered at its origin
      */
     default void renderInNavTable(final ItemStack self, final NavTableBlockEntity navBE, final BlockState navState, final float partialTicks, final PoseStack ms, final MultiBufferSource buffer, final int light, final int overlay) {
-        final ItemRenderer itemRenderer = Minecraft.getInstance().getItemRenderer();
-        itemRenderer.renderStatic(self, ItemDisplayContext.FIXED, light, overlay, ms, buffer, navBE.getLevel(), 0);
+        SimNativeItems.render(self, ItemDisplayContext.FIXED, light, overlay, ms, buffer, navBE.getLevel(), 0);
     }
 }

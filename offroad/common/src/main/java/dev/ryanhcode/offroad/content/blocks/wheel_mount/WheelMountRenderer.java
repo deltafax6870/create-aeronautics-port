@@ -40,7 +40,7 @@ public class WheelMountRenderer extends SimKineticBlockEntityRenderer<WheelMount
         final RenderType type = this.getRenderType(be, state);
         renderRotatingBuffer(be, this.getRotatedModel(be, state), ms, buffer.getBuffer(type), light);
 
-        FilteringRenderer.renderOnBlockEntity(be, partialTicks, ms, buffer, light, overlay);
+        dev.simulated_team.simulated.port.SimNativeItems.filtering(be, ms, buffer, light);
         final VertexConsumer vb = buffer.getBuffer(net.minecraft.client.renderer.rendertype.RenderTypes.cutoutMovingBlock());
 
         final Direction direction = be.getBlockState()
@@ -130,8 +130,7 @@ public class WheelMountRenderer extends SimKineticBlockEntityRenderer<WheelMount
                         .renderInto(ms, vb);
             } else {
                 ms.translate(tireLike.offset().x, tireLike.offset().y, tireLike.offset().z);
-                Minecraft.getInstance().getItemRenderer()
-                        .renderStatic(
+                dev.simulated_team.simulated.port.SimNativeItems.render(
                                 itemStack,
                                 ItemDisplayContext.NONE,
                                 light,

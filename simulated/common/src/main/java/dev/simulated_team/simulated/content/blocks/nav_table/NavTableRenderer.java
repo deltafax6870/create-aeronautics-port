@@ -16,7 +16,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.client.renderer.entity.ItemRenderer;
+import dev.simulated_team.simulated.port.SimNativeItems;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -80,8 +80,8 @@ public class NavTableRenderer extends SimSmartBlockEntityRenderer<NavTableBlockE
         // Render Nav table's item
         ms.pushPose();
         ms.translate(0, 0.3, 0);
-        final ItemRenderer itemRenderer = Minecraft.getInstance().getItemRenderer();
-        final boolean blockItem = itemRenderer.getModel(heldItem, null, null, 0).isGui3d();
+        final var itemState = SimNativeItems.extract(heldItem, ItemDisplayContext.FIXED, navBE.getLevel(), 0);
+        final boolean blockItem = SimNativeItems.isThreeDimensional(itemState);
         TransformStack.of(ms)
                 .translate(0, blockItem ? 0.25f : 0.15f, 0)
                 .rotate((float) Math.toRadians(90f), Direction.WEST)
@@ -92,7 +92,7 @@ public class NavTableRenderer extends SimSmartBlockEntityRenderer<NavTableBlockE
         } else {
             if (heldItem.is(SimTags.Items.ROTATE_WITH_NAV_ARROW))
                 ms.mulPose(Axis.ZP.rotation(arrowAngle));
-            itemRenderer.renderStatic(heldItem, ItemDisplayContext.FIXED, light, overlay, ms, buffer, navBE.getLevel(), 0);
+            SimNativeItems.render(itemState, light, overlay, ms, buffer);
         }
         ms.popPose();
 

@@ -16,12 +16,17 @@ public final class DiagramLightmap implements AutoCloseable {
     private DiagramLightmap(boolean dim) {
         RenderSystem.assertOnRenderThread();
         DynamicTexture texture = dim ? terrain : features;
-        if (texture == null || texture.getTexture().isClosed()) {
+        if (!live(texture)) {
             texture = create(dim ? .65f : 1f);
             Minecraft.getInstance().getTextureManager().register(Identifier.fromNamespaceAndPath("simulated", dim ? "diagram_lightmap_terrain" : "diagram_lightmap_features"), texture);
             if (dim) terrain = texture; else features = texture;
         }
         ACTIVE.set(texture.getTextureView());
+    }
+    private static boolean live(DynamicTexture texture) {
+        if (texture == null) return false;
+        try { return !texture.getTexture().isClosed(); }
+        catch (IllegalStateException closed) { return false; }
     }
     public static DiagramLightmap open(boolean dim) { return new DiagramLightmap(dim); }
     public static GpuTextureView current() { return ACTIVE.get(); }
